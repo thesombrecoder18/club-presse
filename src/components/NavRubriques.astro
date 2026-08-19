@@ -1,0 +1,140 @@
+---
+import { RUBRIQUES } from '../config/rubriques';
+
+interface Props {
+  rubriqueActive?: string;
+}
+
+const { rubriqueActive } = Astro.props;
+
+/**
+ * Menu principal.
+ *
+ * Pas de menu burger : sur mobile, les rubriques défilent horizontalement et
+ * restent toutes visibles d'un coup d'œil. Un journal cache mal ses rubriques —
+ * et un menu replié ajoute un clic entre le lecteur et la lecture.
+ */
+---
+
+<nav class="nav" aria-label="Rubriques du journal">
+  <div class="enveloppe nav__enveloppe">
+    <ul class="nav__liste">
+      {
+        RUBRIQUES.map((rubrique) => {
+          const active = rubrique.slug === rubriqueActive;
+          return (
+            <li class="nav__element">
+              <a
+                href={`/rubrique/${rubrique.slug}`}
+                class:list={['nav__lien', { 'nav__lien--actif': active }]}
+                aria-current={active ? 'page' : undefined}
+              >
+                {rubrique.nomCourt}
+              </a>
+            </li>
+          );
+        })
+      }
+    </ul>
+  </div>
+</nav>
+
+<style>
+  .nav {
+    border-top: var(--trait) solid var(--filet);
+  }
+
+  /* La gouttière est reprise en padding sur la liste pour que le défilement
+     horizontal aille bien jusqu'au bord de l'écran sur mobile. */
+  .nav__enveloppe {
+    padding-inline: 0;
+  }
+
+  .nav__liste {
+    display: flex;
+    align-items: stretch;
+    gap: 0;
+    margin: 0;
+    padding-inline: var(--gouttiere);
+    list-style: none;
+    overflow-x: auto;
+    scrollbar-width: none;
+    /* Chaque rubrique s'aligne proprement quand on fait défiler. */
+    scroll-snap-type: x proximity;
+  }
+
+  .nav__liste::-webkit-scrollbar {
+    display: none;
+  }
+
+  .nav__element {
+    flex: 0 0 auto;
+    scroll-snap-align: start;
+  }
+
+  .nav__element + .nav__element {
+    border-left: var(--trait) solid var(--filet);
+  }
+
+  /* Navigation en serif : les rubriques d'un journal se lisent, elles ne se
+     signalent pas en capitales espacées. Space Mono reste réservé aux
+     métadonnées non cliquables (dates, durées, légendes). */
+  .nav__lien {
+    display: flex;
+    align-items: center;
+    /* Cible tactile confortable : 44 px de haut minimum. */
+    min-height: 2.75rem;
+    padding: var(--e-sm) var(--e-md);
+    font-family: var(--f-titre);
+    font-size: 1rem;
+    font-weight: 500;
+    letter-spacing: 0;
+    text-decoration: none;
+    color: var(--gris-meta);
+    white-space: nowrap;
+    position: relative;
+    transition: color var(--duree-rapide) var(--courbe);
+  }
+
+  /* Le filet d'or se déploie sous la rubrique survolée. En CSS pur : aucune
+     raison de payer du JavaScript pour un survol. */
+  .nav__lien::after {
+    content: '';
+    position: absolute;
+    left: var(--e-md);
+    right: var(--e-md);
+    bottom: 0.55rem;
+    height: var(--trait-appuye);
+    background-color: var(--or);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform var(--duree) var(--courbe);
+  }
+
+  .nav__lien:hover,
+  .nav__lien:focus-visible {
+    color: var(--encre-titre);
+  }
+
+  .nav__lien:hover::after,
+  .nav__lien:focus-visible::after {
+    transform: scaleX(1);
+  }
+
+  /* Rubrique courante : encre pleine + filet d'or permanent. Deux signaux,
+     pas seulement la couleur — `aria-current` complète pour les lecteurs d'écran. */
+  .nav__lien--actif {
+    color: var(--encre-titre);
+    font-weight: 700;
+  }
+
+  .nav__lien--actif::after {
+    transform: scaleX(1);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .nav__lien::after {
+      transition: none;
+    }
+  }
+</style>

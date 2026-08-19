@@ -1,0 +1,248 @@
+---
+import { Image } from 'astro:assets';
+import type { Article } from '../lib/articles';
+import { urlArticle } from '../lib/articles';
+import { rubriqueParSlug } from '../config/rubriques';
+import { tempsDeLecture } from '../lib/tempsDeLecture';
+import MetaArticle from './MetaArticle.astro';
+
+interface Props {
+  article: Article;
+}
+
+const { article } = Astro.props;
+const rubrique = rubriqueParSlug(article.data.rubrique);
+const lecture = tempsDeLecture(article.body ?? '');
+const lien = urlArticle(article);
+---
+
+{/* Le bloc à la une. Aucune animation d'apparition ici : le sujet phare doit
+    être là dès le premier rendu, pas arriver en fondu. */}
+<section class="une" aria-labelledby="titre-une">
+  <p class="une__annonce kicker">
+    <span class="une__annonce-texte">À la une</span>
+    <span class="une__annonce-filet" aria-hidden="true"></span>
+    <span class="une__annonce-rubrique">{rubrique.nom}</span>
+  </p>
+
+  <div class="une__corps">
+    <div class="une__texte">
+      <h2 class="une__titre" id="titre-une">
+        <a href={lien} class="une__lien">{article.data.titre}</a>
+      </h2>
+
+      <p class="une__chapo">{article.data.extrait}</p>
+
+      <MetaArticle
+        auteur={article.data.auteur}
+        date={article.data.date}
+        lecture={lecture}
+        class="une__meta"
+      />
+
+      <p class="une__actions">
+        <a href={lien} class="une__bouton">
+          Lire l'article
+          <span class="une__fleche" aria-hidden="true">→</span>
+        </a>
+      </p>
+    </div>
+
+    {
+      article.data.image && (
+        <figure class="une__figure">
+          <Image
+            src={article.data.image}
+            alt={article.data.imageAlt ?? ''}
+            widths={[480, 768, 1100, 1500]}
+            sizes="(min-width: 60rem) 46rem, 94vw"
+            loading="eager"
+            fetchpriority="high"
+            class="une__image"
+          />
+          {article.data.imageCredit && (
+            <figcaption class="une__credit">{article.data.imageCredit}</figcaption>
+          )}
+        </figure>
+      )
+    }
+  </div>
+</section>
+
+<style>
+  .une {
+    padding-block: var(--e-lg) var(--e-section);
+    border-bottom: var(--trait) solid var(--filet-appuye);
+  }
+
+  /* --- Ligne d'annonce -----------------------------------------------------
+     « À LA UNE » — filet d'or — rubrique. Le filet occupe l'espace disponible :
+     c'est lui qui donne la largeur de page et le ton « presse ». */
+
+  .une__annonce {
+    display: flex;
+    align-items: center;
+    gap: var(--e-sm);
+    margin: 0 0 var(--e-lg);
+  }
+
+  .une__annonce-texte {
+    flex: 0 0 auto;
+    color: var(--encre-titre);
+    font-weight: 700;
+  }
+
+  .une__annonce-filet {
+    flex: 1 1 auto;
+    height: var(--trait-appuye);
+    background: var(--or-degrade);
+  }
+
+  .une__annonce-rubrique {
+    flex: 0 0 auto;
+    color: var(--gris-meta);
+  }
+
+  /* --- Composition ---------------------------------------------------------
+     Mobile : image d'abord (elle porte la couleur), puis le texte.
+     Desktop : texte à gauche, image plus large à droite — une asymétrie 5/7
+     qui évite la symétrie molle des grilles en deux moitiés. */
+
+  .une__corps {
+    display: flex;
+    flex-direction: column-reverse;
+    gap: var(--e-lg);
+  }
+
+  .une__texte {
+    display: flex;
+    flex-direction: column;
+    gap: var(--e-md);
+  }
+
+  .une__titre {
+    margin: 0;
+    font-size: var(--t-une);
+    font-weight: 700;
+    line-height: var(--i-serre);
+    letter-spacing: -0.022em;
+    font-variation-settings: 'SOFT' 0, 'WONK' 1, 'opsz' 120;
+  }
+
+  .une__lien {
+    text-decoration: none;
+    background-image: linear-gradient(var(--or), var(--or));
+    background-repeat: no-repeat;
+    background-position: 0 100%;
+    background-size: 0% var(--trait-masthead);
+    transition: background-size var(--duree-lente) var(--courbe);
+  }
+
+  .une__lien:hover,
+  .une__lien:focus-visible {
+    background-size: 100% var(--trait-masthead);
+  }
+
+  .une__chapo {
+    margin: 0;
+    max-width: 32rem;
+    font-size: var(--t-chapo);
+    line-height: var(--i-chapo);
+    color: var(--encre);
+  }
+
+  .une__meta {
+    margin: 0;
+  }
+
+  /* --- Appel à l'action -----------------------------------------------------
+     Pas de bouton plein : un libellé encadré d'un filet, qui se remplit d'encre
+     au survol. L'or reste un filet, jamais un aplat (cahier des charges § 4.1). */
+
+  .une__actions {
+    margin: var(--e-2xs) 0 0;
+  }
+
+  .une__bouton {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--e-xs);
+    min-height: 2.75rem;
+    padding: var(--e-xs) var(--e-lg);
+    border: var(--trait-appuye) solid var(--encre-titre);
+    font-family: var(--f-titre);
+    font-size: 1rem;
+    font-weight: 600;
+    letter-spacing: 0;
+    text-decoration: none;
+    color: var(--encre-titre);
+    background-color: transparent;
+    transition:
+      background-color var(--duree) var(--courbe),
+      color var(--duree) var(--courbe);
+  }
+
+  .une__bouton:hover,
+  .une__bouton:focus-visible {
+    background-color: var(--encre-titre);
+    color: var(--papier);
+  }
+
+  .une__fleche {
+    transition: transform var(--duree) var(--courbe);
+  }
+
+  .une__bouton:hover .une__fleche {
+    transform: translateX(3px);
+  }
+
+  /* --- Image ---------------------------------------------------------------- */
+
+  .une__figure {
+    margin: 0;
+  }
+
+  .une__image {
+    width: 100%;
+    aspect-ratio: 3 / 2;
+    object-fit: cover;
+    background-color: var(--papier-teinte);
+  }
+
+  .une__credit {
+    margin-top: var(--e-2xs);
+    font-family: var(--f-meta);
+    font-size: var(--t-meta-sm);
+    color: var(--gris-meta);
+  }
+
+  @media (min-width: 60rem) {
+    .une__corps {
+      flex-direction: row;
+      align-items: start;
+      gap: var(--e-xl);
+    }
+
+    .une__texte {
+      flex: 0 1 42%;
+      /* Le texte s'aligne sur le haut de l'image, pas sur son centre. */
+      padding-top: var(--e-2xs);
+    }
+
+    .une__figure {
+      flex: 1 1 58%;
+    }
+
+    .une__image {
+      aspect-ratio: 4 / 3;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .une__lien,
+    .une__bouton,
+    .une__fleche {
+      transition: none;
+    }
+  }
+</style>

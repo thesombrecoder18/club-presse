@@ -153,10 +153,9 @@ a:focus-visible {
   padding: var(--e-sm) var(--e-md);
   background-color: var(--papier);
   border: var(--trait-appuye) solid var(--encre-titre);
-  font-family: var(--f-meta);
-  font-size: var(--t-meta);
-  letter-spacing: var(--a-meta);
-  text-transform: uppercase;
+  font-family: var(--f-titre);
+  font-size: 1rem;
+  font-weight: 600;
   text-decoration: none;
   transform: translateY(-150%);
 }

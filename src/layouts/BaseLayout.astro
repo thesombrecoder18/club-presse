@@ -1,0 +1,92 @@
+---
+import { Font } from 'astro:assets';
+import { JOURNAL } from '../config/journal';
+import Masthead from '../components/Masthead.astro';
+import PiedDePage from '../components/PiedDePage.astro';
+import SEO from '../components/SEO.astro';
+import '../styles/global.css';
+
+interface Props {
+  titre: string;
+  description: string;
+  rubriqueActive?: string;
+  mastheadComplet?: boolean;
+  type?: 'website' | 'article';
+  image?: ImageMetadata;
+  imageAlt?: string;
+  article?: {
+    auteur: string;
+    datePublication: Date;
+    dateModification?: Date;
+    rubrique: string;
+    tags: string[];
+  };
+  sansIndexation?: boolean;
+}
+
+const {
+  titre,
+  description,
+  rubriqueActive,
+  mastheadComplet = false,
+  type,
+  image,
+  imageAlt,
+  article,
+  sansIndexation,
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta name="generator" content={Astro.generator} />
+    <meta name="theme-color" content="#ffffff" />
+
+    {/* Seules les deux faces vues sans défiler sont préchargées : le titre et
+        le corps. Space Mono arrive juste après, sans bloquer le rendu. */}
+    <Font cssVariable="--police-titre" preload />
+    <Font cssVariable="--police-corps" preload />
+    <Font cssVariable="--police-meta" />
+
+    <SEO
+      titre={titre}
+      description={description}
+      type={type}
+      image={image}
+      imageAlt={imageAlt}
+      article={article}
+      sansIndexation={sansIndexation}
+    />
+  </head>
+
+  <body>
+    <a href="#contenu" class="saut-contenu">Aller au contenu</a>
+
+    <Masthead
+      rubriqueActive={rubriqueActive}
+      variante={mastheadComplet ? 'complet' : 'compact'}
+    />
+
+    <main id="contenu" tabindex="-1">
+      <slot />
+    </main>
+
+    <PiedDePage />
+
+    {/* Animations : chargées après le rendu, et inertes si le lecteur a demandé
+        moins de mouvement. Le contenu ne dépend jamais de ce script. */}
+    <script>
+      import '../scripts/animations';
+    </script>
+  </body>
+</html>
+
+<style>
+  main:focus {
+    outline: none;
+  }
+</style>

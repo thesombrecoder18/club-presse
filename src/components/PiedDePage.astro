@@ -1,0 +1,232 @@
+---
+import { Image } from 'astro:assets';
+import logo from '../assets/logo/club-presse-esp.png';
+import { JOURNAL, ECOLE, RESEAUX, PAGES_INSTITUTIONNELLES } from '../config/journal';
+import { RUBRIQUES } from '../config/rubriques';
+
+const annee = new Date().getFullYear();
+const anneesCopyright =
+  annee > JOURNAL.anneeLancement ? `${JOURNAL.anneeLancement}–${annee}` : `${annee}`;
+---
+
+<footer class="pied">
+  <div class="enveloppe">
+    <div class="pied__filet-or" role="presentation"></div>
+
+    <div class="pied__colonnes">
+      {/* Le logo n'apparaît qu'ici, sur son fond noir d'origine : c'est le seul
+          endroit du site où l'or occupe une surface, et il est dans l'image. */}
+      <div class="pied__identite">
+        <Image
+          src={logo}
+          alt={`Logo du ${JOURNAL.nom}`}
+          widths={[240, 480]}
+          sizes="14rem"
+          loading="lazy"
+          class="pied__logo"
+        />
+        <p class="pied__baseline">{JOURNAL.baseline}</p>
+      </div>
+
+      <nav class="pied__bloc" aria-label="Rubriques">
+        <h2 class="pied__titre kicker">Rubriques</h2>
+        <ul class="pied__liste">
+          {
+            RUBRIQUES.map((rubrique) => (
+              <li>
+                <a href={`/rubrique/${rubrique.slug}`}>{rubrique.nom}</a>
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+
+      <nav class="pied__bloc" aria-label="Le journal">
+        <h2 class="pied__titre kicker">Le journal</h2>
+        <ul class="pied__liste">
+          {
+            PAGES_INSTITUTIONNELLES.map((page) => (
+              <li>
+                <a href={page.url}>{page.titre}</a>
+              </li>
+            ))
+          }
+          <li><a href="/recherche">Recherche</a></li>
+          <li><a href="/tags">Mots-clés</a></li>
+          <li><a href="/rss.xml">Flux RSS</a></li>
+        </ul>
+      </nav>
+
+      <div class="pied__bloc">
+        <h2 class="pied__titre kicker">{ECOLE.nom}</h2>
+        <address class="pied__adresse">
+          {ECOLE.adresse}<br />
+          {ECOLE.ville}<br />
+          <a href={`tel:${ECOLE.telephoneLien}`}>{ECOLE.telephone}</a><br />
+          <a href={`mailto:${ECOLE.courriel}`}>{ECOLE.courriel}</a>
+        </address>
+        <p class="pied__horaires">{ECOLE.horaires}</p>
+        <ul class="pied__reseaux">
+          {
+            RESEAUX.map((reseau) => (
+              <li>
+                <a href={reseau.url} rel="noopener noreferrer" target="_blank">
+                  {reseau.nom}
+                  <span class="lecture-ecran"> (nouvel onglet)</span>
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </div>
+
+    <div class="pied__bas">
+      <p class="pied__mention kicker">
+        © {anneesCopyright} {JOURNAL.nom}
+      </p>
+      {/* Précision d'honnêteté : le journal n'est pas le site officiel. */}
+      <p class="pied__mention pied__mention--nuance">
+        Journal étudiant indépendant de la rédaction officielle de l'école.
+        Site institutionnel : <a href={ECOLE.siteOfficiel} rel="noopener noreferrer">{
+          ECOLE.siteOfficiel.replace('https://', '')
+        }</a>
+      </p>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .pied {
+    margin-top: var(--e-section);
+    padding-bottom: var(--e-xl);
+    /* `margin-top: auto` sur un body en flex colonne colle le pied en bas des
+       pages courtes (404, résultats de recherche vides). */
+    margin-top: auto;
+  }
+
+  .pied__filet-or {
+    height: var(--trait-appuye);
+    background: var(--or-degrade);
+    margin-bottom: var(--e-xl);
+  }
+
+  .pied__colonnes {
+    display: grid;
+    gap: var(--e-xl);
+    grid-template-columns: 1fr;
+  }
+
+  .pied__identite {
+    display: flex;
+    flex-direction: column;
+    gap: var(--e-sm);
+  }
+
+  .pied__logo {
+    width: 14rem;
+    max-width: 100%;
+    height: auto;
+  }
+
+  .pied__baseline {
+    margin: 0;
+    max-width: 26rem;
+    font-size: 0.9375rem;
+    line-height: 1.55;
+    color: var(--gris-meta);
+  }
+
+  .pied__bloc {
+    display: flex;
+    flex-direction: column;
+    gap: var(--e-sm);
+  }
+
+  .pied__titre {
+    margin: 0;
+    padding-bottom: var(--e-xs);
+    border-bottom: var(--trait) solid var(--filet);
+    color: var(--encre-titre);
+    font-size: var(--t-meta);
+    font-weight: 700;
+  }
+
+  .pied__liste,
+  .pied__reseaux {
+    display: flex;
+    flex-direction: column;
+    gap: var(--e-2xs);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: 0.9375rem;
+  }
+
+  .pied__reseaux {
+    flex-direction: row;
+    gap: var(--e-md);
+    margin-top: var(--e-2xs);
+  }
+
+  .pied__adresse,
+  .pied__horaires {
+    margin: 0;
+    font-style: normal;
+    font-size: 0.9375rem;
+    line-height: 1.65;
+    color: var(--encre);
+  }
+
+  .pied__horaires {
+    color: var(--gris-meta);
+  }
+
+  .pied__bas {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--e-xs) var(--e-md);
+    margin-top: var(--e-xl);
+    padding-top: var(--e-md);
+    border-top: var(--trait) solid var(--filet);
+  }
+
+  .pied__mention {
+    margin: 0;
+    font-size: var(--t-meta-sm);
+  }
+
+  .pied__mention--nuance {
+    max-width: 34rem;
+    text-transform: none;
+    letter-spacing: 0;
+    font-family: var(--f-corps);
+    font-size: var(--t-legende);
+    font-style: italic;
+    color: var(--gris-meta);
+  }
+
+  @media (min-width: 40rem) {
+    .pied__colonnes {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    .pied__identite {
+      grid-column: 1 / -1;
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .pied__colonnes {
+      /* L'identité occupe une colonne large, les trois blocs se serrent. */
+      grid-template-columns: 1.4fr 1fr 1fr 1.2fr;
+      gap: var(--e-lg);
+    }
+
+    .pied__identite {
+      grid-column: auto;
+    }
+  }
+</style>

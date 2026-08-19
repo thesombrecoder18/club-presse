@@ -1,0 +1,66 @@
+---
+import { dateLongue, dateCourte, dateMachine } from '../lib/dates';
+
+interface Props {
+  auteur?: string;
+  date: Date;
+  /** Minutes de lecture, calculées au build. */
+  lecture?: number;
+  /** `courte` allège la ligne dans les listes. */
+  format?: 'longue' | 'courte';
+  class?: string;
+}
+
+const { auteur, date, lecture, format = 'longue', class: classe } = Astro.props;
+const dateAffichee = format === 'longue' ? dateLongue(date) : dateCourte(date);
+---
+
+{/* Une seule ligne mono grise : signature, date, durée. Les séparateurs sont
+    décoratifs et masqués aux lecteurs d'écran, qui entendent déjà la structure. */}
+<p class:list={['meta', 'kicker', classe]}>
+  {
+    auteur && (
+      <>
+        <span class="meta__auteur">
+          <span class="lecture-ecran">Par </span>
+          {auteur}
+        </span>
+        <span class="meta__separateur" aria-hidden="true">
+          ·
+        </span>
+      </>
+    )
+  }
+
+  <time datetime={dateMachine(date)}>{dateAffichee}</time>
+
+  {
+    lecture && (
+      <>
+        <span class="meta__separateur" aria-hidden="true">
+          ·
+        </span>
+        <span>{lecture} min de lecture</span>
+      </>
+    )
+  }
+</p>
+
+<style>
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 var(--e-xs);
+    margin: 0;
+  }
+
+  .meta__auteur {
+    color: var(--encre);
+  }
+
+  /* Séparateur gris, jamais doré : l'or ne ponctue pas le texte courant. */
+  .meta__separateur {
+    color: var(--filet-appuye);
+  }
+</style>

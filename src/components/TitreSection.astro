@@ -1,0 +1,74 @@
+---
+interface Props {
+  titre: string;
+  /** Lien « voir tout », à droite du filet. */
+  lien?: { url: string; libelle: string };
+  /** Niveau de titre réel, pour ne pas casser la hiérarchie du document. */
+  niveau?: 2 | 3;
+  id?: string;
+}
+
+const { titre, lien, niveau = 2, id } = Astro.props;
+const Balise = `h${niveau}` as 'h2' | 'h3';
+---
+
+{/* En-tête de section : un titre, un filet qui court jusqu'au bord, un lien.
+    C'est la ponctuation qui structure l'accueil et les pages de rubrique —
+    à la place des cartes et des fonds colorés. */}
+<div class="section-titre">
+  <Balise class="section-titre__texte" id={id}>{titre}</Balise>
+  <span class="section-titre__filet" aria-hidden="true"></span>
+  {
+    lien && (
+      <a href={lien.url} class="section-titre__lien">
+        {lien.libelle}
+      </a>
+    )
+  }
+</div>
+
+<style>
+  .section-titre {
+    display: flex;
+    align-items: baseline;
+    gap: var(--e-sm);
+    margin-bottom: var(--e-lg);
+  }
+
+  .section-titre__texte {
+    flex: 0 0 auto;
+    margin: 0;
+    font-size: var(--t-titre-section);
+    font-weight: 700;
+    letter-spacing: -0.015em;
+  }
+
+  .section-titre__filet {
+    flex: 1 1 auto;
+    height: var(--trait);
+    background-color: var(--filet-appuye);
+    /* Aligné sur la ligne de base optique du titre, pas sur son bas. */
+    transform: translateY(-0.3em);
+  }
+
+  /* Lien en serif comme le reste du texte cliquable. */
+  .section-titre__lien {
+    flex: 0 0 auto;
+    font-family: var(--f-corps);
+    font-size: 0.9375rem;
+    font-style: italic;
+    text-decoration: none;
+    color: var(--gris-meta);
+    white-space: nowrap;
+    transition: color var(--duree-rapide) var(--courbe);
+  }
+
+  .section-titre__lien:hover,
+  .section-titre__lien:focus-visible {
+    color: var(--encre-titre);
+    text-decoration: underline;
+    text-decoration-color: var(--or);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.25em;
+  }
+</style>

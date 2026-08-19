@@ -1,0 +1,131 @@
+---
+import { getImage } from 'astro:assets';
+import logo from '../assets/logo/club-presse-esp.png';
+import { JOURNAL, ECOLE } from '../config/journal';
+
+interface Props {
+  titre: string;
+  description: string;
+  /** `article` enrichit l'Open Graph et déclenche le JSON-LD NewsArticle. */
+  type?: 'website' | 'article';
+  /** Image de partage. À défaut, le logo du journal. */
+  image?: ImageMetadata;
+  imageAlt?: string;
+  article?: {
+    auteur: string;
+    datePublication: Date;
+    dateModification?: Date;
+    rubrique: string;
+    tags: string[];
+  };
+  /** Retire la page des moteurs (page de recherche, 404). */
+  sansIndexation?: boolean;
+}
+
+const {
+  titre,
+  description,
+  type = 'website',
+  image,
+  imageAlt,
+  article,
+  sansIndexation = false,
+} = Astro.props;
+
+const canonique = new URL(Astro.url.pathname, Astro.site).href;
+
+/* Le titre de la page d'accueil ne se répète pas : « Club Presse ESP » plutôt
+   que « Club Presse ESP · Club Presse ESP ». */
+const titreComplet =
+  titre === JOURNAL.nom ? JOURNAL.nom : `${titre} · ${JOURNAL.nom}`;
+
+/* Image de partage au format 1200 × 630. Générée au build, jamais chargée
+   depuis un tiers. Sans image d'article, on retombe sur le logo. */
+const source = image ?? logo;
+const imagePartage = await getImage({
+  src: source,
+  width: 1200,
+  height: 630,
+  fit: 'cover',
+  format: 'jpg',
+});
+const urlImage = new URL(imagePartage.src, Astro.site).href;
+
+const donneesStructurees = article
+  ? {
+      '@context': 'https://schema.org',
+      '@type': 'NewsArticle',
+      headline: titre,
+      description,
+      image: [urlImage],
+      datePublished: article.datePublication.toISOString(),
+      ...(article.dateModification && {
+        dateModified: article.dateModification.toISOString(),
+      }),
+      author: { '@type': 'Person', name: article.auteur },
+      publisher: {
+        '@type': 'Organization',
+        name: JOURNAL.nom,
+        url: Astro.site?.href,
+      },
+      articleSection: article.rubrique,
+      keywords: article.tags.join(', '),
+      isAccessibleForFree: true,
+      inLanguage: JOURNAL.langue,
+      mainEntityOfPage: { '@type': 'WebPage', '@id': canonique },
+    }
+  : {
+      '@context': 'https://schema.org',
+      '@type': 'WebSite',
+      name: JOURNAL.nom,
+      description: JOURNAL.baseline,
+      url: Astro.site?.href,
+      inLanguage: JOURNAL.langue,
+      about: {
+        '@type': 'CollegeOrUniversity',
+        name: ECOLE.nom,
+        url: ECOLE.siteOfficiel,
+      },
+    };
+---
+
+<title>{titreComplet}</title>
+<meta name="description" content={description} />
+<link rel="canonical" href={canonique} />
+
+{sansIndexation && <meta name="robots" content="noindex, follow" />}
+
+{/* Open Graph — un lien partagé sans image est un lien qu'on ne clique pas. */}
+<meta property="og:type" content={type} />
+<meta property="og:site_name" content={JOURNAL.nom} />
+<meta property="og:title" content={titre} />
+<meta property="og:description" content={description} />
+<meta property="og:url" content={canonique} />
+<meta property="og:locale" content="fr_SN" />
+<meta property="og:image" content={urlImage} />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content={imageAlt ?? `${JOURNAL.nom} — ${titre}`} />
+
+{
+  article && (
+    <>
+      <meta property="article:published_time" content={article.datePublication.toISOString()} />
+      {article.dateModification && (
+        <meta property="article:modified_time" content={article.dateModification.toISOString()} />
+      )}
+      <meta property="article:author" content={article.auteur} />
+      <meta property="article:section" content={article.rubrique} />
+      {article.tags.map((tag) => <meta property="article:tag" content={tag} />)}
+    </>
+  )
+}
+
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content={titre} />
+<meta name="twitter:description" content={description} />
+<meta name="twitter:image" content={urlImage} />
+
+<link rel="alternate" type="application/rss+xml" title={JOURNAL.nom} href="/rss.xml" />
+
+<script type="application/ld+json" set:html={JSON.stringify(donneesStructurees)} is:inline />

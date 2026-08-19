@@ -1,0 +1,214 @@
+---
+import { Image } from 'astro:assets';
+import type { Article } from '../lib/articles';
+import { urlArticle } from '../lib/articles';
+import { rubriqueParSlug } from '../config/rubriques';
+import { tempsDeLecture } from '../lib/tempsDeLecture';
+import MetaArticle from './MetaArticle.astro';
+
+interface Props {
+  article: Article;
+  /**
+   * `standard` — image + titre + chapô. Le cas courant.
+   * `breve`    — titre + date seuls, pour les colonnes « En bref ».
+   * `liste`    — image en vignette à gauche, pour les pages de rubrique.
+   */
+  variante?: 'standard' | 'breve' | 'liste';
+  /** Affiche le nom de la rubrique en kicker. Inutile sur une page de rubrique. */
+  montrerRubrique?: boolean;
+  /** Priorité de chargement : réservée aux images visibles sans défiler. */
+  prioritaire?: boolean;
+}
+
+const {
+  article,
+  variante = 'standard',
+  montrerRubrique = true,
+  prioritaire = false,
+} = Astro.props;
+
+const rubrique = rubriqueParSlug(article.data.rubrique);
+const lecture = tempsDeLecture(article.body ?? '');
+const lien = urlArticle(article);
+---
+
+{/* Toute la carte est cliquable via un pseudo-élément qui recouvre l'article,
+    mais seul le titre est un vrai lien : le lecteur au clavier ne tabule
+    qu'une fois par carte, et le libellé annoncé est le titre lui-même. */}
+<article class:list={['carte', `carte--${variante}`]} data-anim="apparition">
+  {
+    article.data.image && variante !== 'breve' && (
+      <a href={lien} class="carte__visuel" tabindex="-1" aria-hidden="true">
+        <Image
+          src={article.data.image}
+          alt=""
+          widths={variante === 'liste' ? [160, 320, 480] : [320, 640, 960]}
+          sizes={
+            variante === 'liste'
+              ? '(min-width: 48rem) 12rem, 30vw'
+              : '(min-width: 60rem) 22rem, (min-width: 48rem) 45vw, 92vw'
+          }
+          loading={prioritaire ? 'eager' : 'lazy'}
+          fetchpriority={prioritaire ? 'high' : 'auto'}
+          class="carte__image"
+        />
+      </a>
+    )
+  }
+
+  <div class="carte__texte">
+    {
+      montrerRubrique && <p class="carte__rubrique kicker">{rubrique.nomCourt}</p>
+    }
+
+    <h3 class="carte__titre">
+      <a href={lien} class="carte__lien">{article.data.titre}</a>
+    </h3>
+
+    {variante === 'standard' && <p class="carte__chapo">{article.data.extrait}</p>}
+
+    <MetaArticle
+      date={article.data.date}
+      auteur={variante === 'standard' ? article.data.auteur : undefined}
+      lecture={variante === 'standard' ? lecture : undefined}
+      format={variante === 'breve' ? 'courte' : 'longue'}
+      class="carte__meta"
+    />
+  </div>
+</article>
+
+<style>
+  /* Pas de carte au sens graphique : ni fond, ni bord, ni ombre. Ce qui sépare
+     les articles, ce sont les filets posés par le conteneur et le blanc. */
+  .carte {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--e-sm);
+  }
+
+  /* --- Visuel -------------------------------------------------------------- */
+
+  .carte__visuel {
+    display: block;
+    overflow: hidden;
+    background-color: var(--papier-teinte);
+  }
+
+  .carte__image {
+    width: 100%;
+    aspect-ratio: 3 / 2;
+    object-fit: cover;
+    transition: transform var(--duree-lente) var(--courbe);
+  }
+
+  /* Zoom très léger au survol : 1,5 %, perceptible sans être spectaculaire. */
+  .carte:hover .carte__image {
+    transform: scale(1.015);
+  }
+
+  /* --- Texte --------------------------------------------------------------- */
+
+  .carte__texte {
+    display: flex;
+    flex-direction: column;
+    gap: var(--e-xs);
+  }
+
+  /* Rubrique : une simple ligne grise. Aucune pastille, aucune icône —
+     le kicker se suffit à lui-même. */
+  .carte__rubrique {
+    margin: 0;
+    color: var(--gris-meta);
+  }
+
+  .carte__titre {
+    margin: 0;
+    font-size: var(--t-titre-carte);
+    line-height: var(--i-carte);
+    font-weight: 600;
+  }
+
+  /* Le soulignement se déploie de la gauche au survol, sur toute la carte.
+     `background-size` plutôt que `text-decoration` : l'animation est fluide et
+     le trait épouse plusieurs lignes de titre. */
+  .carte__lien {
+    text-decoration: none;
+    background-image: linear-gradient(var(--or), var(--or));
+    background-repeat: no-repeat;
+    background-position: 0 100%;
+    background-size: 0% var(--trait-appuye);
+    transition: background-size var(--duree) var(--courbe);
+  }
+
+  .carte:hover .carte__lien,
+  .carte__lien:focus-visible {
+    background-size: 100% var(--trait-appuye);
+  }
+
+  /* La zone cliquable couvre la carte entière, sans dupliquer le lien pour
+     les technologies d'assistance. */
+  .carte__lien::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
+  .carte__chapo {
+    margin: 0;
+    font-size: 0.9375rem;
+    line-height: 1.55;
+    color: var(--encre);
+    /* Trois lignes suffisent : au-delà, le chapô fait doublon avec l'article. */
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .carte__meta {
+    margin-top: var(--e-2xs);
+  }
+
+  /* --- Variante « brève » ---------------------------------------------------
+     Ni image ni chapô : un titre et une date, pour une colonne dense. */
+
+  .carte--breve .carte__titre {
+    font-size: var(--t-titre-breve);
+    font-weight: 600;
+  }
+
+  /* --- Variante « liste » ---------------------------------------------------
+     Vignette à gauche dès qu'il y a la place. En mobile, on empile. */
+
+  @media (min-width: 34rem) {
+    .carte--liste {
+      flex-direction: row;
+      align-items: flex-start;
+      gap: var(--e-md);
+    }
+
+    .carte--liste .carte__visuel {
+      flex: 0 0 clamp(7rem, 26vw, 12rem);
+    }
+
+    .carte--liste .carte__image {
+      aspect-ratio: 4 / 3;
+    }
+
+    .carte--liste .carte__texte {
+      flex: 1 1 auto;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .carte__image,
+    .carte__lien {
+      transition: none;
+    }
+
+    .carte:hover .carte__image {
+      transform: none;
+    }
+  }
+</style>

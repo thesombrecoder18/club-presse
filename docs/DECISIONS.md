@@ -184,6 +184,34 @@ laisse traîner d'image orpheline. Le nom du dossier fait le slug de l'URL.
 
 ---
 
+## D-10 · Tout élément cliquable est en serif — aucun ornement
+
+**Date :** 19 août 2026 · **Statut :** arrêté (retour du commanditaire)
+
+Une première version de la navigation et du pied de page a été jugée « template » :
+liens en sans-serif géométrique, pastilles dorées devant les intitulés, icônes devant
+les liens. Retour du commanditaire : *« doit être propre et épuré »*.
+
+Règle adoptée, valable partout :
+
+| Élément | Police |
+|---|---|
+| Tout texte **cliquable** — navigation, liens de pied de page, boutons, lien d'évitement | **Serif** (Fraunces pour la navigation et les appels à l'action, Newsreader pour les listes de liens) |
+| Métadonnées **non cliquables** — dates, temps de lecture, kickers de rubrique, légendes, crédits | **Space Mono**, comme le prévoit le cahier des charges § 4.2 |
+
+Interdits ajoutés :
+
+- **aucune pastille ni puce décorative** devant un intitulé — le kicker se suffit à lui-même ;
+- **aucune icône** accolée à un libellé de lien ;
+- **aucun séparateur doré** dans le texte courant : les « · » entre auteur, date et
+  durée passent en gris (`--filet-appuye`).
+
+L'or ne subsiste donc que sur trois surfaces : le filet du masthead, le filet du pied
+de page, et le soulignement des titres au survol. C'est exactement la parcimonie
+qu'annonce le cahier des charges — « la couleur est un privilège, pas un décor ».
+
+---
+
 ## Synthèse des recherches préalables
 
 ### Mise en avant éditoriale

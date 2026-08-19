@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+
+# La page de recherche ne produit rien d'indexable : ses résultats sont
+# construits dans le navigateur à partir de l'index Pagefind.
+Disallow: /recherche
+
+Sitemap: https://club-presse-esp.pages.dev/sitemap-index.xml
