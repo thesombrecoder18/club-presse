@@ -1,0 +1,131 @@
+/* ============================================================================
+   TOKENS — Club Presse ESP
+   ----------------------------------------------------------------------------
+   Le vocabulaire visuel du journal, et rien d'autre. Aucun composant n'écrit
+   une couleur, une taille de police ou une marge en dur : tout passe par ici.
+
+   Principe directeur (cahier des charges § 4) :
+       Papier blanc. Encre noire. Un filet d'or, rare. Les photos, seule couleur.
+   ========================================================================= */
+
+:root {
+  /* --- Couleurs ---------------------------------------------------------- */
+
+  --papier: #ffffff;
+  --encre: #1a1a1a; /* corps de texte — 16,1:1 sur papier */
+  --encre-titre: #0a0a0a; /* titres et masthead */
+  --gris-meta: #6b6b6b; /* métadonnées, légendes — 5,3:1 sur papier */
+  --filet: #e5e5e5; /* séparateurs 1 px */
+  --filet-appuye: #cfcfcf; /* séparateur de section, plus present */
+  --papier-teinte: #fafaf8; /* fonds de bloc très légers, jamais colorés */
+
+  /* L'or a trois rôles disjoints. Voir docs/DECISIONS.md · D-03.
+     Ne jamais intervertir : --or sur du texte échoue au contraste AA. */
+  --or: #c9a24b; /* filets, puces, soulignements — DÉCORATIF UNIQUEMENT */
+  --or-vif: #eabf52; /* échantillonné dans le logo (lettrage) */
+  --or-profond: #e1a314; /* échantillonné dans le logo (plume) */
+  --or-encre: #8a6a1f; /* SEULE valeur admise pour du texte or (≥ 4,5:1) */
+
+  /* Dégradé du filet de masthead : le seul dégradé du site. */
+  --or-degrade: linear-gradient(90deg, var(--or-vif), var(--or-profond), var(--or-vif));
+
+  /* Sélection de texte : discrète, dans la famille de l'or. */
+  --selection-fond: #f6ecd4;
+
+  /* --- Polices ------------------------------------------------------------
+     Les variables --police-* sont injectées par l'API Fonts d'Astro
+     (voir astro.config.mjs). On les réexpose sous des noms de rôle. */
+
+  --f-titre: var(--police-titre); /* Fraunces  — masthead et titres */
+  --f-corps: var(--police-corps); /* Newsreader — lecture longue */
+  --f-meta: var(--police-meta); /* Space Mono — kickers, dates, légendes */
+
+  /* --- Échelle typographique ----------------------------------------------
+     Fluide entre 360 px et ~1200 px. Le contraste d'échelle est délibérément
+     large : une une doit écraser les secondaires, pas les dépasser de 20 %. */
+
+  --t-masthead: clamp(2rem, 9.5vw, 4.75rem);
+  --t-une: clamp(2.1rem, 7.6vw, 4rem);
+  --t-titre-article: clamp(1.9rem, 6.4vw, 3.25rem);
+  --t-titre-section: clamp(1.35rem, 3.6vw, 1.875rem);
+  --t-titre-carte: clamp(1.15rem, 3.4vw, 1.375rem);
+  --t-titre-breve: 1.0625rem;
+  --t-chapo: clamp(1.0625rem, 2.6vw, 1.25rem);
+  --t-corps: 1.125rem;
+  --t-corps-large: 1.1875rem;
+  --t-legende: 0.8125rem;
+  --t-meta: 0.75rem;
+  --t-meta-sm: 0.6875rem;
+
+  /* --- Interlignes et approches ------------------------------------------- */
+
+  --i-serre: 1.02; /* masthead, titres très grands */
+  --i-titre: 1.08;
+  --i-carte: 1.22;
+  --i-chapo: 1.5;
+  --i-corps: 1.7; /* lecture longue */
+
+  --a-masthead: 0.01em;
+  --a-titre: -0.018em; /* les grands corps de Fraunces se resserrent */
+  --a-meta: 0.09em; /* Space Mono en capitales respire */
+
+  /* --- Rythme (base 4 px) -------------------------------------------------- */
+
+  --e-2xs: 0.25rem;
+  --e-xs: 0.5rem;
+  --e-sm: 0.75rem;
+  --e-md: 1rem;
+  --e-lg: 1.5rem;
+  --e-xl: 2.25rem;
+  --e-2xl: 3.5rem;
+  --e-3xl: 5rem;
+  --e-4xl: 7rem;
+
+  /* Respiration entre grands blocs éditoriaux : fluide, généreuse au desktop. */
+  --e-section: clamp(2.5rem, 7vw, 5rem);
+
+  /* --- Largeurs ------------------------------------------------------------ */
+
+  --l-mesure: 34rem; /* colonne de lecture : ~68 signes */
+  --l-contenu: 46rem; /* pages éditoriales */
+  --l-page: 75rem; /* largeur maximale du journal */
+  --gouttiere: clamp(1.15rem, 4.5vw, 3rem);
+
+  /* --- Traits -------------------------------------------------------------- */
+
+  --trait: 1px;
+  --trait-appuye: 2px;
+  --trait-masthead: 3px;
+
+  /* --- Mouvement -----------------------------------------------------------
+     Durées courtes : l'animation accompagne la lecture, elle ne la précède pas. */
+
+  --duree-rapide: 140ms;
+  --duree: 240ms;
+  --duree-lente: 420ms;
+  --courbe: cubic-bezier(0.22, 0.61, 0.36, 1);
+
+  /* --- Profondeur ----------------------------------------------------------
+     Le journal n'a pas d'ombres portées. Cette variable existe pour les seuls
+     éléments flottants au-dessus du papier (barre de navigation collée). */
+  --voile-papier: 0 1px 0 var(--filet);
+}
+
+/* Le site est conçu pour le papier blanc. Si le système est en sombre, on ne
+   bascule pas dans une fausse inversion qui trahirait la charte : on ajuste
+   seulement la teinte du papier pour éviter l'éblouissement nocturne. */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --papier: #ffffff;
+  }
+}
+
+/* Mouvement réduit : coupé à la racine. Le JS d'animation teste la même
+   requête et sort avant d'agir (voir src/scripts/animations.ts). */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duree-rapide: 0ms;
+    --duree: 0ms;
+    --duree-lente: 0ms;
+  }
+}

@@ -1,0 +1,8 @@
+/* Point d'entrée unique des styles globaux.
+   Importé une seule fois, dans src/layouts/BaseLayout.astro.
+   Tout le reste du CSS vit scopé dans les composants. */
+
+@import './tokens.css' layer(tokens);
+@import './base.css' layer(socle);
+
+@layer tokens, socle, composants;

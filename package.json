@@ -1,0 +1,29 @@
+{
+  "name": "journal-club-presse-esp",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Journal en ligne du Club Presse de l'École Supérieure Polytechnique de Dakar",
+  "type": "module",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "start": "astro dev",
+    "build": "astro build && npm run indexer",
+    "indexer": "pagefind --site dist",
+    "preview": "astro preview",
+    "verifier": "astro check",
+    "astro": "astro"
+  },
+  "dependencies": {
+    "@astrojs/rss": "^4.0.19",
+    "@astrojs/sitemap": "^3.7.3",
+    "astro": "^7.2.4",
+    "motion": "^13.1.0",
+    "sharp": "^0.35.3"
+  },
+  "devDependencies": {
+    "pagefind": "^1.5.2"
+  }
+}
