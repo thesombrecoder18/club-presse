@@ -133,7 +133,12 @@ quand Astro monte de version.
 
 ---
 
-## D-07 · Animations : Motion, discrètes et interruptibles
+## D-07 · Animations : discrètes et interruptibles
+
+> **Révisée par [D-11](#d-11--animations-en-natif-sans-bibliothèque--révise-d-07).**
+> Les patterns décrits ici sont conservés ; la bibliothèque, non — elle a été
+> mesurée puis retirée. Entrée laissée en place pour garder trace du chemin.
+
 
 **Date :** 19 août 2026 · **Statut :** arrêté
 
@@ -154,6 +159,62 @@ Ce qui est animé, et rien d'autre :
 d'animer quoi que ce soit et le contenu est visible d'emblée. Les états initiaux sont posés
 en JS, jamais en CSS — ainsi, si le JS échoue, le contenu reste lisible plutôt que
 transparent pour toujours.
+
+---
+
+## D-11 · Animations en natif, sans bibliothèque — révise D-07
+
+**Date :** 19 août 2026 · **Statut :** arrêté, après mesure
+
+Motion a été intégré comme prévu en D-07, puis **mesuré**. Verdict :
+
+| | Avec Motion | En natif |
+|---|---|---|
+| JavaScript chargé sur l'accueil | **70 ko** (~22 ko compressés) | **0 ko** — 1 ko inliné dans le HTML |
+| Poids total de l'accueil en mobile | 594 ko | **526 ko** |
+| Effets rendus | fondu + montée, cascade, barre de lecture | strictement les mêmes |
+
+L'import de `motion` tire l'intégralité de la bibliothèque : les 2,3 ko annoncés
+pour `animate` correspondent au point d'entrée `motion/mini`, qui n'expose ni
+`inView`, ni `scroll`, ni `stagger`.
+
+Les patterns étudiés chez Motion sont conservés à l'identique — déclenchement
+unique, montée courte de 8 px, cascade de 45 ms, timeline de défilement native.
+Ils tiennent dans un `IntersectionObserver` et une transition CSS
+([`src/scripts/animations.ts`](../src/scripts/animations.ts)). La barre de
+progression de lecture est même passée **entièrement en CSS**, via
+`animation-timeline: scroll()` : aucun écouteur de défilement, calcul hors du
+thread principal, et disparition automatique sur les navigateurs sans support.
+
+Le lectorat visé lit majoritairement sur mobile, en réseau inégal. 70 ko de
+JavaScript pour trois fondus ne se justifient pas. Une bibliothèque d'animation
+vaut son poids dès qu'on a besoin de ressorts, d'animations interruptibles ou
+d'orchestration — la V2 pourra la réintroduire à ce moment-là, en remplaçant le
+seul fichier `animations.ts`.
+
+---
+
+## D-12 · Le script de recherche est `is:inline`
+
+**Date :** 19 août 2026 · **Statut :** arrêté
+
+Symptôme : la recherche affichait « l'index n'est pas disponible » alors que
+`/pagefind/pagefind.js` répondait correctement.
+
+Cause : Vite réécrit **tous** les `import()` dynamiques pour y injecter son
+helper de préchargement de modules, et laisse un marqueur `__VITE_PRELOAD__`.
+Tant que le JavaScript était émis en fichiers séparés, le helper existait et le
+marqueur était résolu. Une fois le site devenu si léger que Vite inline tout le
+JavaScript dans le HTML, le marqueur n'était plus résolu — et l'import échouait.
+Ni `/* @vite-ignore */`, ni `build.modulePreload: false` n'y changent quoi que
+ce soit : la réécriture est syntaxique.
+
+Solution : `<script is:inline>`, qu'Astro laisse **totalement intact**. Le script
+est donc écrit en JavaScript simple, sans types. C'est le prix à payer, et il est
+modique pour une soixantaine de lignes.
+
+Corollaire : `/pagefind/pagefind.js` n'existe qu'après le build. Vite ne pourrait
+de toute façon pas le résoudre à la compilation.
 
 ---
 
