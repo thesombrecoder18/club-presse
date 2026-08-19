@@ -30,7 +30,7 @@ const articles = await articlesParTag(tag);
       {
         articles.map((article) => (
           <li class="liste__element">
-            <CarteArticle article={article} variante="liste" />
+            <CarteArticle article={article} variante="liste" niveauTitre={2} />
           </li>
         ))
       }

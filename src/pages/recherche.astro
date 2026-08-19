@@ -58,66 +58,62 @@ import BaseLayout from '../layouts/BaseLayout.astro';
   </div>
 </BaseLayout>
 
-<script>
-  /**
-   * Pagefind est chargé à la demande, au premier caractère saisi : la page
-   * s'ouvre sans payer le poids de l'index.
-   *
-   * L'import est masqué à Vite (`@vite-ignore` + chemin construit), car
-   * `/pagefind/pagefind.js` n'existe qu'après le build — Vite échouerait à le
-   * résoudre au moment de la compilation.
-   */
-  type ResultatBrut = {
-    data: () => Promise<{
-      url: string;
-      excerpt: string;
-      meta: { title?: string };
-    }>;
-  };
+{/*
+  `is:inline` est indispensable ici : sans lui, Vite réécrit l'import dynamique
+  et l'enveloppe dans son helper de préchargement, ce qui casse le chargement de
+  Pagefind. `/pagefind/pagefind.js` n'existe qu'après le build — Vite ne peut
+  de toute façon pas le résoudre à la compilation. Le script reste donc en
+  JavaScript simple, non transformé.
+*/}
+<script is:inline>
+  // Pagefind est chargé à la demande, au premier caractère saisi : la page
+  // s'ouvre sans payer le poids de l'index.
 
-  type Pagefind = {
-    options: (o: Record<string, unknown>) => Promise<void>;
-    search: (terme: string) => Promise<{ results: ResultatBrut[] }>;
-  };
-
-  const form = document.getElementById('form-recherche') as HTMLFormElement | null;
-  const champ = document.getElementById('champ-recherche') as HTMLInputElement | null;
+  const form = document.getElementById('form-recherche');
+  const champ = document.getElementById('champ-recherche');
   const etat = document.getElementById('etat-recherche');
   const liste = document.getElementById('resultats-recherche');
 
   if (form && champ && etat && liste) {
-    let pagefind: Pagefind | null = null;
-    let chargement: Promise<Pagefind> | null = null;
+    let pagefind = null;
+    let chargement = null;
 
-    async function charger(): Promise<Pagefind> {
+    async function charger() {
       if (pagefind) return pagefind;
       if (!chargement) {
-        const chemin = '/pagefind/pagefind.js';
-        chargement = import(/* @vite-ignore */ chemin).then(async (module: Pagefind) => {
-          await module.options({ excerptLength: 30 });
-          pagefind = module;
-          return module;
-        });
+        chargement = import('/pagefind/pagefind.js')
+          .then(async (module) => {
+            await module.options({ excerptLength: 30 });
+            pagefind = module;
+            return module;
+          })
+          .catch((erreur) => {
+            // Une promesse rejetée reste rejetée : sans cette remise à zéro,
+            // un échec réseau ponctuel condamnerait la recherche pour toute
+            // la durée de la visite.
+            chargement = null;
+            throw erreur;
+          });
       }
       return chargement;
     }
 
-    function afficherEtat(message: string) {
-      etat!.textContent = message;
+    function afficherEtat(message) {
+      etat.textContent = message;
     }
 
-    async function chercher(terme: string) {
+    async function chercher(terme) {
       const requete = terme.trim();
 
       if (requete.length < 2) {
-        liste!.innerHTML = '';
+        liste.innerHTML = '';
         afficherEtat('Saisissez au moins deux caractères.');
         return;
       }
 
       afficherEtat('Recherche en cours…');
 
-      let moteur: Pagefind;
+      let moteur;
       try {
         moteur = await charger();
       } catch {
@@ -130,7 +126,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       const { results } = await moteur.search(requete);
 
       if (results.length === 0) {
-        liste!.innerHTML = '';
+        liste.innerHTML = '';
         afficherEtat(`Aucun résultat pour « ${requete} ».`);
         return;
       }
@@ -144,7 +140,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       /* Les vingt premiers suffisent : au-delà, on affine sa requête. */
       const donnees = await Promise.all(results.slice(0, 20).map((r) => r.data()));
 
-      liste!.innerHTML = donnees
+      liste.innerHTML = donnees
         .map(
           (resultat) => `
             <li class="resultat">
@@ -158,7 +154,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     }
 
     /* Frappe : on attend 220 ms de silence avant d'interroger l'index. */
-    let minuteur: number;
+    let minuteur;
     champ.addEventListener('input', () => {
       window.clearTimeout(minuteur);
       minuteur = window.setTimeout(() => void chercher(champ.value), 220);

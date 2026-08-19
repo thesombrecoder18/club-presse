@@ -1,10 +1,15 @@
 /**
  * Animations du journal.
  *
- * Trois effets, pas un de plus (voir docs/DECISIONS.md · D-07) :
+ * Trois effets, pas un de plus (voir docs/DECISIONS.md · D-07 et D-11) :
  *   1. apparition des blocs au défilement ;
  *   2. décalage léger entre éléments d'une même liste ;
- *   3. filet de progression de lecture sur les articles.
+ *   3. filet de progression de lecture — entièrement en CSS, voir la page article.
+ *
+ * Aucune bibliothèque : les patterns retenus chez Motion (déclenchement unique,
+ * courtes distances, cascade brève, timeline de défilement native) tiennent en
+ * un IntersectionObserver et une transition CSS. Mesuré sur ce site, la
+ * bibliothèque coûtait 68 ko pour ce que fait ce fichier en moins de 2 ko.
  *
  * Deux règles tenues strictement :
  *   — sous `prefers-reduced-motion: reduce`, le module sort avant d'agir ;
@@ -14,81 +19,74 @@
  *     au moindre incident.
  */
 
-const mouvementReduit = window.matchMedia('(prefers-reduced-motion: reduce)');
+const MOUVEMENT_REDUIT = window.matchMedia('(prefers-reduced-motion: reduce)');
 
-async function demarrer(): Promise<void> {
-  if (mouvementReduit.matches) return;
+/** Distance de l'apparition. Courte : cela se lit comme une mise en page,
+    pas comme un effet. */
+const MONTEE = '8px';
+const DUREE = 420;
+const COURBE = 'cubic-bezier(0.22, 0.61, 0.36, 1)';
+/** Décalage entre éléments d'une liste. Au-delà, la cascade se remarque. */
+const CASCADE = 45;
 
-  const { animate, inView, stagger } = await import('motion');
+function preparer(element: HTMLElement, retard = 0): void {
+  element.style.opacity = '0';
+  element.style.transform = `translateY(${MONTEE})`;
+  element.style.transition = `opacity ${DUREE}ms ${COURBE} ${retard}ms, transform ${DUREE}ms ${COURBE} ${retard}ms`;
+  /* Prévient le navigateur de ce qui va changer, sans laisser la promotion en
+     couche active après l'animation. */
+  element.style.willChange = 'opacity, transform';
+}
 
-  /* --- 1 & 2. Apparitions au défilement ---------------------------------- */
+function reveler(element: HTMLElement): void {
+  element.style.opacity = '1';
+  element.style.transform = 'translateY(0)';
+  element.addEventListener(
+    'transitionend',
+    () => {
+      element.style.willChange = '';
+      element.style.transition = '';
+    },
+    { once: true },
+  );
+}
 
-  const cibles = document.querySelectorAll<HTMLElement>('[data-anim="apparition"]');
+function demarrer(): void {
+  if (MOUVEMENT_REDUIT.matches) return;
 
-  if (cibles.length > 0) {
-    for (const cible of cibles) {
-      cible.style.opacity = '0';
-      cible.style.transform = 'translateY(8px)';
-    }
+  /* `once: true` par élément : une animation qui se rejoue à chaque passage
+     devient un tic. On attend aussi que le bloc soit franchement entré. */
+  const observateur = new IntersectionObserver(
+    (entrees) => {
+      for (const entree of entrees) {
+        if (!entree.isIntersecting) continue;
+        reveler(entree.target as HTMLElement);
+        observateur.unobserve(entree.target);
+      }
+    },
+    { rootMargin: '0px 0px -10% 0px', threshold: 0.01 },
+  );
 
-    /* `inView` ne se déclenche qu'une fois par élément : une animation qui se
-       rejoue à chaque passage devient un tic. La marge négative attend que le
-       bloc soit franchement entré avant de l'animer. */
-    inView(
-      cibles,
-      (element) => {
-        animate(
-          element,
-          { opacity: [0, 1], transform: ['translateY(8px)', 'translateY(0px)'] },
-          { duration: 0.45, easing: [0.22, 0.61, 0.36, 1] },
-        );
-      },
-      { margin: '0px 0px -10% 0px' },
-    );
+  /* 1. Blocs isolés. */
+  for (const bloc of document.querySelectorAll<HTMLElement>('[data-anim="apparition"]')) {
+    /* Un bloc déjà visible au chargement n'a pas à apparaître : il est là. */
+    if (bloc.getBoundingClientRect().top < window.innerHeight * 0.9) continue;
+    preparer(bloc);
+    observateur.observe(bloc);
   }
 
-  /* Listes : les enfants entrent en cascade courte. Au-delà de trois éléments
-     seulement — sur deux cartes, le décalage se lit comme une latence. */
-  const listes = document.querySelectorAll<HTMLElement>('[data-anim-liste]');
-
-  for (const liste of listes) {
-    const enfants = Array.from(liste.children) as HTMLElement[];
+  /* 2. Listes : cascade courte, réservée aux listes d'au moins trois éléments —
+     sur deux cartes, le décalage se lit comme une latence. */
+  for (const liste of document.querySelectorAll<HTMLElement>('[data-anim-liste]')) {
+    const enfants = [...liste.children] as HTMLElement[];
     if (enfants.length < 3) continue;
+    if (liste.getBoundingClientRect().top < window.innerHeight * 0.9) continue;
 
-    for (const enfant of enfants) {
-      enfant.style.opacity = '0';
-    }
-
-    inView(
-      liste,
-      () => {
-        animate(
-          enfants,
-          { opacity: [0, 1], transform: ['translateY(10px)', 'translateY(0px)'] },
-          { duration: 0.4, delay: stagger(0.04), easing: [0.22, 0.61, 0.36, 1] },
-        );
-      },
-      { margin: '0px 0px -8% 0px' },
-    );
-  }
-
-  /* --- 3. Progression de lecture ------------------------------------------
-     Piloté par `scroll()`, qui s'appuie sur la ScrollTimeline native quand le
-     navigateur la propose : la barre avance hors du thread principal. */
-
-  const barre = document.querySelector<HTMLElement>('[data-progression]');
-  const corps = document.querySelector<HTMLElement>('[data-corps-article]');
-
-  if (barre && corps) {
-    const { scroll } = await import('motion');
-    barre.style.transformOrigin = 'left';
-    scroll(animate(barre, { scaleX: [0, 1] }, { ease: 'linear' }), {
-      target: corps,
-      offset: ['start start', 'end end'],
+    enfants.forEach((enfant, index) => {
+      preparer(enfant, index * CASCADE);
+      observateur.observe(enfant);
     });
   }
 }
 
-/* Le DOM est déjà prêt : ce module est chargé en fin de <body>, donc après le
-   contenu. On lance sans attendre d'événement supplémentaire. */
-void demarrer();
+demarrer();

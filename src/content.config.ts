@@ -35,12 +35,12 @@ const articles = defineCollection({
         .min(5, 'Le titre doit faire au moins 5 caractères.')
         .transform(typographieFr),
 
-      /** Rubrique. Doit exister dans src/config/rubriques.ts. */
-      rubrique: z.enum(SLUGS_RUBRIQUES, {
-        errorMap: () => ({
-          message: `Rubrique inconnue. Valeurs acceptées : ${SLUGS_RUBRIQUES.join(', ')}.`,
-        }),
-      }),
+      /**
+       * Rubrique. Doit exister dans src/config/rubriques.ts.
+       * En cas de valeur inconnue, le message d'erreur du build énumère
+       * lui-même les rubriques acceptées.
+       */
+      rubrique: z.enum(SLUGS_RUBRIQUES),
 
       /** Signature affichée sous le titre. */
       auteur: z.string().min(2, "Indiquez l'auteur de l'article."),

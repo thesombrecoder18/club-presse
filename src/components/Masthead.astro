@@ -15,6 +15,11 @@ interface Props {
 
 const { rubriqueActive, variante = 'compact' } = Astro.props;
 const aujourdhui = dateLongue(new Date());
+
+/* Sur la page d'accueil, le nom du journal EST le titre de la page : il porte
+   le <h1>. Sur les pages internes, le <h1> revient au titre de l'article ou de
+   la rubrique, et le masthead redevient un simple paragraphe. */
+const BaliseTitre = variante === 'complet' ? 'h1' : 'p';
 ---
 
 <header class:list={['masthead', `masthead--${variante}`]}>
@@ -28,11 +33,11 @@ const aujourdhui = dateLongue(new Date());
     {/* Le filet d'or : signature du journal, seul dégradé du site. */}
     <div class="masthead__filet-or" role="presentation"></div>
 
-    <p class="masthead__titre">
+    <BaliseTitre class="masthead__titre">
       <a href="/" class="masthead__lien">
         {JOURNAL.nom}
       </a>
-    </p>
+    </BaliseTitre>
 
     {
       variante === 'complet' && (
@@ -113,6 +118,9 @@ const aujourdhui = dateLongue(new Date());
   .masthead__lien {
     text-decoration: none;
     display: inline-block;
+    /* Garantit une cible d'au moins 24 px de haut même en variante compacte,
+       où le nom du journal est composé petit. */
+    padding-block: 0.15em;
   }
 
   .masthead__lien:hover,

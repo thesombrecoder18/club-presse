@@ -48,7 +48,7 @@ const [tete, ...suite] = articles;
         <div class="rubrique">
           {tete && (
             <div class="rubrique__tete">
-              <CarteArticle article={tete} montrerRubrique={false} prioritaire />
+              <CarteArticle article={tete} montrerRubrique={false} prioritaire niveauTitre={2} />
             </div>
           )}
 
@@ -60,6 +60,7 @@ const [tete, ...suite] = articles;
                     article={article}
                     variante="liste"
                     montrerRubrique={false}
+                    niveauTitre={2}
                   />
                 </li>
               ))}

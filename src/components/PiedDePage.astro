@@ -156,7 +156,6 @@ const anneesCopyright =
   .pied__reseaux {
     display: flex;
     flex-direction: column;
-    gap: var(--e-2xs);
     margin: 0;
     padding: 0;
     list-style: none;
@@ -167,6 +166,15 @@ const anneesCopyright =
     flex-direction: row;
     gap: var(--e-md);
     margin-top: var(--e-2xs);
+  }
+
+  /* Cibles tactiles d'au moins 24 px de haut (WCAG 2.5.8) : sans cette
+     respiration, des liens de navigation empilés se touchent presque. */
+  .pied__liste a,
+  .pied__reseaux a,
+  .pied__adresse a {
+    display: inline-block;
+    padding-block: 0.3rem;
   }
 
   .pied__adresse,

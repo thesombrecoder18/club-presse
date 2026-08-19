@@ -68,6 +68,17 @@ export default defineConfig({
     inlineStylesheets: 'auto',
   },
 
+  vite: {
+    build: {
+      // Le site n'embarque qu'un script d'un kilooctet : le helper de
+      // préchargement de modules de Vite n'a rien à précharger. Pire, il
+      // enveloppe l'import dynamique de Pagefind dans un marqueur qui n'est
+      // plus résolu quand tout le JavaScript finit inliné — et la recherche
+      // cesse alors de se charger.
+      modulePreload: false,
+    },
+  },
+
   markdown: {
     // La ponctuation typographique (apostrophes courbes, tirets cadratins) est
     // gérée par défaut par le processeur Markdown d'Astro 7 : rien à activer.

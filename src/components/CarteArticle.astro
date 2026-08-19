@@ -18,6 +18,11 @@ interface Props {
   montrerRubrique?: boolean;
   /** Priorité de chargement : réservée aux images visibles sans défiler. */
   prioritaire?: boolean;
+  /**
+   * Niveau de titre réel. À passer à 2 quand la carte n'est pas placée sous un
+   * titre de section — sinon le document saute un niveau de titre.
+   */
+  niveauTitre?: 2 | 3;
 }
 
 const {
@@ -25,7 +30,10 @@ const {
   variante = 'standard',
   montrerRubrique = true,
   prioritaire = false,
+  niveauTitre = 3,
 } = Astro.props;
+
+const BaliseTitre = `h${niveauTitre}` as 'h2' | 'h3';
 
 const rubrique = rubriqueParSlug(article.data.rubrique);
 const lecture = tempsDeLecture(article.body ?? '');
@@ -61,9 +69,9 @@ const lien = urlArticle(article);
       montrerRubrique && <p class="carte__rubrique kicker">{rubrique.nomCourt}</p>
     }
 
-    <h3 class="carte__titre">
+    <BaliseTitre class="carte__titre">
       <a href={lien} class="carte__lien">{article.data.titre}</a>
-    </h3>
+    </BaliseTitre>
 
     {variante === 'standard' && <p class="carte__chapo">{article.data.extrait}</p>}
 

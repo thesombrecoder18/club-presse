@@ -168,12 +168,42 @@ const suite = await aLireEnsuite(article);
     background-color: transparent;
   }
 
+  /* Progression de lecture : entièrement en CSS, sur la timeline de défilement
+     native du navigateur. Aucun écouteur de scroll, aucun JavaScript, et le
+     calcul reste hors du thread principal. */
   .progression__barre {
     height: 100%;
     width: 100%;
     background: var(--or-degrade);
     transform: scaleX(0);
     transform-origin: left;
+  }
+
+  @supports (animation-timeline: scroll()) {
+    .progression__barre {
+      animation: avance linear both;
+      animation-timeline: scroll(root block);
+    }
+  }
+
+  @keyframes avance {
+    to {
+      transform: scaleX(1);
+    }
+  }
+
+  /* Sans timeline native, ou si le lecteur a demandé moins de mouvement, la
+     barre disparaît plutôt que de rester figée à zéro. */
+  @supports not (animation-timeline: scroll()) {
+    .progression {
+      display: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .progression {
+      display: none;
+    }
   }
 
   /* --- Article --------------------------------------------------------------
@@ -198,6 +228,14 @@ const suite = await aLireEnsuite(article);
     letter-spacing: var(--a-meta);
     text-transform: uppercase;
     color: var(--gris-meta);
+  }
+
+  /* Le fil d'Ariane et le lien vers la source sont des liens isolés, pas des
+     liens en ligne dans une phrase : ils doivent atteindre 24 px de haut. */
+  .article__fil a,
+  .article__source a {
+    display: inline-block;
+    padding-block: 0.35rem;
   }
 
   .article__titre {
