@@ -1,0 +1,17 @@
+---
+import { getEntry, render } from 'astro:content';
+import PageLayout from '../layouts/PageLayout.astro';
+
+const page = await getEntry('pages', 'equipe');
+if (!page) throw new Error('Page manquante : src/content/pages/equipe.md');
+const { Content } = await render(page);
+---
+
+<PageLayout
+  titre={page.data.titre}
+  surtitre={page.data.surtitre}
+  description={page.data.description}
+  misAJour={page.data.misAJour}
+>
+  <Content />
+</PageLayout>

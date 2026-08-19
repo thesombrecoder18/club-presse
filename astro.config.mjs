@@ -1,6 +1,7 @@
 // @ts-check
 import { defineConfig, fontProviders } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
+import rehypeTypographie from './src/lib/rehype-typographie.mjs';
 
 /**
  * Configuration du journal en ligne du Club Presse ESP.
@@ -70,6 +71,9 @@ export default defineConfig({
   markdown: {
     // La ponctuation typographique (apostrophes courbes, tirets cadratins) est
     // gérée par défaut par le processeur Markdown d'Astro 7 : rien à activer.
+    // On ajoute la règle française des signes doubles, que le processeur ne
+    // connaît pas : espace fine insécable avant « ; : ! ? ».
+    rehypePlugins: [rehypeTypographie],
     shikiConfig: {
       theme: 'github-light',
       wrap: true,

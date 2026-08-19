@@ -1,0 +1,330 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+/**
+ * Recherche interne, 100 % statique.
+ *
+ * L'index est produit par Pagefind après le build (`npm run indexer`) et servi
+ * comme des fichiers ordinaires. Aucun serveur, aucune clé d'API.
+ * L'interface est écrite ici de bout en bout : l'UI livrée par Pagefind
+ * apporterait son propre CSS, incompatible avec la charte (D-06).
+ */
+---
+
+<BaseLayout
+  titre="Recherche"
+  description="Rechercher dans tous les articles publiés du journal."
+  sansIndexation
+>
+  <div class="enveloppe recherche">
+    <header class="recherche__entete">
+      <h1 class="recherche__titre">Recherche</h1>
+      <p class="recherche__intro">
+        La recherche porte sur le texte intégral de tous les articles publiés.
+      </p>
+    </header>
+
+    <form class="recherche__form" role="search" id="form-recherche">
+      <label class="recherche__label" for="champ-recherche">Votre recherche</label>
+      <div class="recherche__ligne">
+        <input
+          type="search"
+          id="champ-recherche"
+          name="q"
+          class="recherche__champ"
+          placeholder="Un mot, un nom, un sujet…"
+          autocomplete="off"
+          spellcheck="false"
+          enterkeyhint="search"
+        />
+        <button type="submit" class="recherche__bouton">Rechercher</button>
+      </div>
+    </form>
+
+    {/* `aria-live` : le nombre de résultats est annoncé sans déplacer le focus. */}
+    <p class="recherche__etat kicker" id="etat-recherche" role="status" aria-live="polite">
+      Saisissez un mot pour lancer la recherche.
+    </p>
+
+    <ol class="recherche__resultats" id="resultats-recherche"></ol>
+
+    <noscript>
+      <p class="recherche__noscript">
+        La recherche a besoin de JavaScript. Sans lui, vous pouvez parcourir le journal
+        par <a href="/">l'accueil</a>, par rubrique ou par
+        <a href="/tags">mots-clés</a> — tout le contenu reste accessible.
+      </p>
+    </noscript>
+  </div>
+</BaseLayout>
+
+<script>
+  /**
+   * Pagefind est chargé à la demande, au premier caractère saisi : la page
+   * s'ouvre sans payer le poids de l'index.
+   *
+   * L'import est masqué à Vite (`@vite-ignore` + chemin construit), car
+   * `/pagefind/pagefind.js` n'existe qu'après le build — Vite échouerait à le
+   * résoudre au moment de la compilation.
+   */
+  type ResultatBrut = {
+    data: () => Promise<{
+      url: string;
+      excerpt: string;
+      meta: { title?: string };
+    }>;
+  };
+
+  type Pagefind = {
+    options: (o: Record<string, unknown>) => Promise<void>;
+    search: (terme: string) => Promise<{ results: ResultatBrut[] }>;
+  };
+
+  const form = document.getElementById('form-recherche') as HTMLFormElement | null;
+  const champ = document.getElementById('champ-recherche') as HTMLInputElement | null;
+  const etat = document.getElementById('etat-recherche');
+  const liste = document.getElementById('resultats-recherche');
+
+  if (form && champ && etat && liste) {
+    let pagefind: Pagefind | null = null;
+    let chargement: Promise<Pagefind> | null = null;
+
+    async function charger(): Promise<Pagefind> {
+      if (pagefind) return pagefind;
+      if (!chargement) {
+        const chemin = '/pagefind/pagefind.js';
+        chargement = import(/* @vite-ignore */ chemin).then(async (module: Pagefind) => {
+          await module.options({ excerptLength: 30 });
+          pagefind = module;
+          return module;
+        });
+      }
+      return chargement;
+    }
+
+    function afficherEtat(message: string) {
+      etat!.textContent = message;
+    }
+
+    async function chercher(terme: string) {
+      const requete = terme.trim();
+
+      if (requete.length < 2) {
+        liste!.innerHTML = '';
+        afficherEtat('Saisissez au moins deux caractères.');
+        return;
+      }
+
+      afficherEtat('Recherche en cours…');
+
+      let moteur: Pagefind;
+      try {
+        moteur = await charger();
+      } catch {
+        afficherEtat(
+          "L'index de recherche n'est pas disponible. Il est généré au build du site.",
+        );
+        return;
+      }
+
+      const { results } = await moteur.search(requete);
+
+      if (results.length === 0) {
+        liste!.innerHTML = '';
+        afficherEtat(`Aucun résultat pour « ${requete} ».`);
+        return;
+      }
+
+      afficherEtat(
+        results.length === 1
+          ? `1 résultat pour « ${requete} »`
+          : `${results.length} résultats pour « ${requete} »`,
+      );
+
+      /* Les vingt premiers suffisent : au-delà, on affine sa requête. */
+      const donnees = await Promise.all(results.slice(0, 20).map((r) => r.data()));
+
+      liste!.innerHTML = donnees
+        .map(
+          (resultat) => `
+            <li class="resultat">
+              <h2 class="resultat__titre">
+                <a href="${resultat.url}">${resultat.meta.title ?? 'Sans titre'}</a>
+              </h2>
+              <p class="resultat__extrait">${resultat.excerpt}</p>
+            </li>`,
+        )
+        .join('');
+    }
+
+    /* Frappe : on attend 220 ms de silence avant d'interroger l'index. */
+    let minuteur: number;
+    champ.addEventListener('input', () => {
+      window.clearTimeout(minuteur);
+      minuteur = window.setTimeout(() => void chercher(champ.value), 220);
+    });
+
+    form.addEventListener('submit', (evenement) => {
+      evenement.preventDefault();
+      window.clearTimeout(minuteur);
+      void chercher(champ.value);
+    });
+
+    /* Une recherche arrivée par l'URL (?q=…) est jouée au chargement. */
+    const parametre = new URLSearchParams(window.location.search).get('q');
+    if (parametre) {
+      champ.value = parametre;
+      void chercher(parametre);
+    }
+  }
+</script>
+
+<style>
+  .recherche {
+    padding-block: var(--e-xl) var(--e-section);
+  }
+
+  .recherche__entete {
+    max-width: var(--l-contenu);
+    margin-bottom: var(--e-lg);
+  }
+
+  .recherche__titre {
+    margin: 0 0 var(--e-xs);
+    font-size: var(--t-titre-article);
+    font-weight: 700;
+  }
+
+  .recherche__intro {
+    margin: 0;
+    font-size: var(--t-chapo);
+    line-height: var(--i-chapo);
+  }
+
+  .recherche__form {
+    max-width: var(--l-contenu);
+    padding-top: var(--e-md);
+    border-top: var(--trait-appuye) solid var(--encre-titre);
+  }
+
+  .recherche__label {
+    display: block;
+    margin-bottom: var(--e-xs);
+    font-family: var(--f-meta);
+    font-size: var(--t-meta);
+    letter-spacing: var(--a-meta);
+    text-transform: uppercase;
+    color: var(--gris-meta);
+  }
+
+  .recherche__ligne {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--e-xs);
+  }
+
+  /* Champ souligné plutôt qu'encadré : une ligne d'écriture, pas un widget. */
+  .recherche__champ {
+    flex: 1 1 14rem;
+    min-height: 2.75rem;
+    padding: var(--e-xs) 0;
+    border: none;
+    border-bottom: var(--trait-appuye) solid var(--encre-titre);
+    background: none;
+    font-family: var(--f-titre);
+    font-size: 1.25rem;
+    color: var(--encre-titre);
+  }
+
+  .recherche__champ::placeholder {
+    color: var(--gris-meta);
+    font-weight: 400;
+  }
+
+  .recherche__champ:focus-visible {
+    outline-offset: 4px;
+  }
+
+  .recherche__bouton {
+    flex: 0 0 auto;
+    min-height: 2.75rem;
+    padding: var(--e-xs) var(--e-lg);
+    border: var(--trait-appuye) solid var(--encre-titre);
+    font-family: var(--f-titre);
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--encre-titre);
+    transition:
+      background-color var(--duree) var(--courbe),
+      color var(--duree) var(--courbe);
+  }
+
+  .recherche__bouton:hover,
+  .recherche__bouton:focus-visible {
+    background-color: var(--encre-titre);
+    color: var(--papier);
+  }
+
+  .recherche__etat {
+    margin: var(--e-md) 0 0;
+  }
+
+  .recherche__resultats {
+    margin: var(--e-lg) 0 0;
+    padding: 0;
+    list-style: none;
+    max-width: var(--l-contenu);
+  }
+
+  .recherche__noscript {
+    max-width: var(--l-mesure);
+    margin-top: var(--e-lg);
+  }
+
+  /* Les résultats sont injectés par le script : leurs styles ne peuvent pas
+     être scopés automatiquement, d'où `is:global` limité à ce conteneur. */
+</style>
+
+<style is:global>
+  .recherche__resultats .resultat + .resultat {
+    margin-top: var(--e-md);
+    padding-top: var(--e-md);
+    border-top: var(--trait) solid var(--filet);
+  }
+
+  .recherche__resultats .resultat__titre {
+    margin: 0 0 var(--e-2xs);
+    font-size: var(--t-titre-carte);
+    line-height: var(--i-carte);
+    font-weight: 600;
+  }
+
+  .recherche__resultats .resultat__titre a {
+    text-decoration: none;
+    background-image: linear-gradient(var(--or), var(--or));
+    background-repeat: no-repeat;
+    background-position: 0 100%;
+    background-size: 0% var(--trait-appuye);
+    transition: background-size var(--duree) var(--courbe);
+  }
+
+  .recherche__resultats .resultat__titre a:hover,
+  .recherche__resultats .resultat__titre a:focus-visible {
+    background-size: 100% var(--trait-appuye);
+  }
+
+  .recherche__resultats .resultat__extrait {
+    margin: 0;
+    font-size: 0.9375rem;
+    line-height: 1.6;
+    color: var(--encre);
+  }
+
+  /* Termes trouvés : soulignés à l'encre, jamais surlignés en couleur. */
+  .recherche__resultats .resultat__extrait mark {
+    background: none;
+    color: var(--encre-titre);
+    font-weight: 600;
+    box-shadow: inset 0 -2px 0 var(--or);
+  }
+</style>

@@ -1,0 +1,103 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { tousLesTags } from '../../lib/articles';
+
+const tags = await tousLesTags();
+---
+
+<BaseLayout
+  titre="Mots-clés"
+  description="Tous les mots-clés utilisés par le journal, du plus fourni au moins fourni."
+>
+  <div class="enveloppe">
+    <header class="entete">
+      <h1 class="entete__titre">Mots-clés</h1>
+      <p class="entete__description">
+        Une autre façon de parcourir le journal : par sujet, en travers des rubriques.
+      </p>
+    </header>
+
+    {
+      tags.length === 0 ? (
+        <p class="vide">Aucun mot-clé pour le moment.</p>
+      ) : (
+        <ul class="nuage">
+          {tags.map(({ tag, total }) => (
+            <li>
+              <a href={`/tags/${tag}`} class="nuage__lien">
+                {tag}
+                <span class="nuage__total" aria-hidden="true">
+                  {total}
+                </span>
+                <span class="lecture-ecran">
+                  {total === 1 ? ', 1 article' : `, ${total} articles`}
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      )
+    }
+  </div>
+</BaseLayout>
+
+<style>
+  .entete {
+    display: flex;
+    flex-direction: column;
+    gap: var(--e-sm);
+    max-width: var(--l-contenu);
+    padding-block: var(--e-xl) var(--e-lg);
+    border-bottom: var(--trait-appuye) solid var(--encre-titre);
+  }
+
+  .entete__titre {
+    margin: 0;
+    font-size: var(--t-titre-article);
+    font-weight: 700;
+  }
+
+  .entete__description {
+    margin: 0;
+    font-size: var(--t-chapo);
+    line-height: var(--i-chapo);
+  }
+
+  .nuage {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--e-sm);
+    margin: 0;
+    padding: var(--e-xl) 0 var(--e-section);
+    list-style: none;
+  }
+
+  .nuage__lien {
+    display: inline-flex;
+    align-items: baseline;
+    gap: var(--e-xs);
+    min-height: 2.5rem;
+    padding: var(--e-xs) var(--e-md);
+    border: var(--trait) solid var(--filet-appuye);
+    text-decoration: none;
+    color: var(--encre);
+    transition: border-color var(--duree-rapide) var(--courbe);
+  }
+
+  .nuage__lien:hover,
+  .nuage__lien:focus-visible {
+    border-color: var(--encre-titre);
+  }
+
+  /* Le compte est une donnée, donc en mono grise. */
+  .nuage__total {
+    font-family: var(--f-meta);
+    font-size: var(--t-meta);
+    color: var(--gris-meta);
+    font-variant-numeric: lining-nums tabular-nums;
+  }
+
+  .vide {
+    padding-block: var(--e-xl) var(--e-3xl);
+  }
+</style>

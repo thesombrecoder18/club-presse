@@ -1,0 +1,75 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import CarteArticle from '../../components/CarteArticle.astro';
+import { tousLesTags, articlesParTag } from '../../lib/articles';
+
+export async function getStaticPaths() {
+  const tags = await tousLesTags();
+  return tags.map(({ tag }) => ({ params: { tag }, props: { tag } }));
+}
+
+const { tag } = Astro.props;
+const articles = await articlesParTag(tag);
+---
+
+<BaseLayout
+  titre={`Mot-clé : ${tag}`}
+  description={`Tous les articles du journal portant le mot-clé « ${tag} ».`}
+>
+  <div class="enveloppe">
+    <header class="entete">
+      <p class="entete__sur kicker">Mot-clé</p>
+      <h1 class="entete__titre">{tag}</h1>
+      <p class="entete__compte kicker">
+        {articles.length === 1 ? '1 article' : `${articles.length} articles`} ·
+        <a href="/tags">tous les mots-clés</a>
+      </p>
+    </header>
+
+    <ul class="liste" data-anim-liste>
+      {
+        articles.map((article) => (
+          <li class="liste__element">
+            <CarteArticle article={article} variante="liste" />
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</BaseLayout>
+
+<style>
+  .entete {
+    display: flex;
+    flex-direction: column;
+    gap: var(--e-xs);
+    padding-block: var(--e-xl) var(--e-lg);
+    border-bottom: var(--trait-appuye) solid var(--encre-titre);
+  }
+
+  .entete__sur {
+    margin: 0;
+  }
+
+  .entete__titre {
+    margin: 0;
+    font-size: var(--t-titre-article);
+    font-weight: 700;
+  }
+
+  .entete__compte {
+    margin: var(--e-2xs) 0 0;
+  }
+
+  .liste {
+    margin: 0;
+    padding: var(--e-xl) 0 var(--e-section);
+    list-style: none;
+  }
+
+  .liste__element + .liste__element {
+    margin-top: var(--e-lg);
+    padding-top: var(--e-lg);
+    border-top: var(--trait) solid var(--filet);
+  }
+</style>

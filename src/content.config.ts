@@ -1,6 +1,7 @@
 import { defineCollection, z } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { SLUGS_RUBRIQUES } from './config/rubriques';
+import { typographieFr } from './lib/typographie';
 
 /**
  * Schéma des articles.
@@ -24,8 +25,15 @@ const articles = defineCollection({
 
   schema: ({ image }) =>
     z.object({
-      /** Titre de l'article. Court et concret : il est composé en très grand. */
-      titre: z.string().min(5, 'Le titre doit faire au moins 5 caractères.'),
+      /**
+       * Titre de l'article. Court et concret : il est composé en très grand.
+       * La ponctuation française est corrigée au build (espaces fines
+       * insécables) — les rédacteurs écrivent normalement.
+       */
+      titre: z
+        .string()
+        .min(5, 'Le titre doit faire au moins 5 caractères.')
+        .transform(typographieFr),
 
       /** Rubrique. Doit exister dans src/config/rubriques.ts. */
       rubrique: z.enum(SLUGS_RUBRIQUES, {
@@ -60,7 +68,8 @@ const articles = defineCollection({
       extrait: z
         .string()
         .min(20, 'Le chapô doit faire au moins 20 caractères.')
-        .max(320, 'Le chapô doit rester court : 320 caractères maximum.'),
+        .max(320, 'Le chapô doit rester court : 320 caractères maximum.')
+        .transform(typographieFr),
 
       /** Mots-clés en minuscules, sans accent de préférence. */
       tags: z.array(z.string().min(2)).default([]),
@@ -104,9 +113,9 @@ const articles = defineCollection({
 const pages = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/pages' }),
   schema: z.object({
-    titre: z.string(),
+    titre: z.string().transform(typographieFr),
     surtitre: z.string().optional(),
-    description: z.string().min(20).max(320),
+    description: z.string().min(20).max(320).transform(typographieFr),
     misAJour: z.coerce.date().optional(),
   }),
 });

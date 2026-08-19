@@ -1,0 +1,179 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ArticleUne from '../components/ArticleUne.astro';
+import CarteArticle from '../components/CarteArticle.astro';
+import TitreSection from '../components/TitreSection.astro';
+import { JOURNAL } from '../config/journal';
+import { articleALaUne, articlesPublies, rubriquesGarnies } from '../lib/articles';
+
+const une = await articleALaUne();
+const tous = await articlesPublies();
+
+/* Le reste du sommaire, la une exclue : trois articles en vitrine, puis les
+   suivants en colonne de brèves. */
+const reste = tous.filter((article) => article.id !== une?.id);
+const vitrine = reste.slice(0, 3);
+const breves = reste.slice(3, 9);
+
+/* Blocs par rubrique, construits sur ce qui reste après la vitrine et les
+   brèves — l'accueil ne répète pas deux fois le même article. */
+const dejaVus = new Set([une?.id, ...vitrine.map((a) => a.id), ...breves.map((a) => a.id)]);
+const blocs = (await rubriquesGarnies())
+  .map(({ rubrique, articles }) => ({
+    rubrique,
+    articles: articles.filter((article) => !dejaVus.has(article.id)).slice(0, 3),
+  }))
+  .filter((bloc) => bloc.articles.length > 0);
+---
+
+<BaseLayout
+  titre={JOURNAL.nom}
+  description={JOURNAL.baseline}
+  mastheadComplet
+  image={une?.data.image}
+  imageAlt={une?.data.imageAlt}
+>
+  <div class="enveloppe">
+    {une && <ArticleUne article={une} />}
+
+    {/* --- Vitrine + brèves ------------------------------------------------
+        Mobile : tout s'empile. Desktop : trois articles en grille à gauche,
+        colonne de brèves à droite, séparées par un filet vertical. */}
+    {
+      (vitrine.length > 0 || breves.length > 0) && (
+        <section class="sommaire" aria-label="Suite du sommaire">
+          {vitrine.length > 0 && (
+            <div class="sommaire__vitrine" data-anim-liste>
+              {vitrine.map((article, index) => (
+                <CarteArticle article={article} prioritaire={index === 0} />
+              ))}
+            </div>
+          )}
+
+          {breves.length > 0 && (
+            <aside class="sommaire__breves" aria-labelledby="titre-breves">
+              <h2 class="sommaire__titre-breves" id="titre-breves">
+                En bref
+              </h2>
+              <ul class="sommaire__liste">
+                {breves.map((article) => (
+                  <li class="sommaire__element">
+                    <CarteArticle article={article} variante="breve" />
+                  </li>
+                ))}
+              </ul>
+            </aside>
+          )}
+        </section>
+      )
+    }
+
+    {/* --- Blocs par rubrique ---------------------------------------------- */}
+    {
+      blocs.map(({ rubrique, articles }) => (
+        <section class="bloc-rubrique" aria-labelledby={`rubrique-${rubrique.slug}`}>
+          <TitreSection
+            titre={rubrique.nom}
+            id={`rubrique-${rubrique.slug}`}
+            lien={{ url: `/rubrique/${rubrique.slug}`, libelle: 'Toute la rubrique' }}
+          />
+          <div class="bloc-rubrique__grille" data-anim-liste>
+            {articles.map((article) => (
+              <CarteArticle article={article} montrerRubrique={false} />
+            ))}
+          </div>
+        </section>
+      ))
+    }
+  </div>
+</BaseLayout>
+
+<style>
+  /* --- Sommaire ------------------------------------------------------------ */
+
+  .sommaire {
+    display: flex;
+    flex-direction: column;
+    gap: var(--e-xl);
+    padding-block: var(--e-section);
+    border-bottom: var(--trait) solid var(--filet-appuye);
+  }
+
+  .sommaire__vitrine {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--e-xl);
+  }
+
+  .sommaire__titre-breves {
+    margin: 0 0 var(--e-md);
+    padding-bottom: var(--e-xs);
+    border-bottom: var(--trait-appuye) solid var(--encre-titre);
+    font-size: 1.125rem;
+    font-weight: 700;
+  }
+
+  .sommaire__liste {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* Les brèves sont séparées par des filets, comme une colonne de journal. */
+  .sommaire__element + .sommaire__element {
+    margin-top: var(--e-md);
+    padding-top: var(--e-md);
+    border-top: var(--trait) solid var(--filet);
+  }
+
+  /* --- Blocs par rubrique --------------------------------------------------- */
+
+  .bloc-rubrique {
+    padding-block: var(--e-section);
+    border-bottom: var(--trait) solid var(--filet);
+  }
+
+  .bloc-rubrique:last-child {
+    border-bottom: none;
+  }
+
+  .bloc-rubrique__grille {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--e-xl);
+  }
+
+  /* --- Dépliage vers le desktop ---------------------------------------------
+     Deux colonnes dès 34rem pour les grilles, puis la composition asymétrique
+     vitrine / brèves à partir de 60rem. */
+
+  @media (min-width: 34rem) {
+    .sommaire__vitrine,
+    .bloc-rubrique__grille {
+      grid-template-columns: repeat(2, 1fr);
+      gap: var(--e-lg) var(--e-xl);
+    }
+  }
+
+  @media (min-width: 60rem) {
+    .sommaire {
+      flex-direction: row;
+      gap: var(--e-xl);
+    }
+
+    .sommaire__vitrine {
+      flex: 1 1 auto;
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .sommaire__breves {
+      flex: 0 0 17rem;
+      padding-left: var(--e-xl);
+      border-left: var(--trait) solid var(--filet);
+    }
+
+    .bloc-rubrique__grille {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+</style>

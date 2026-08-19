@@ -1,0 +1,137 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import CarteArticle from '../../components/CarteArticle.astro';
+import { RUBRIQUES } from '../../config/rubriques';
+import { articlesParRubrique } from '../../lib/articles';
+
+export async function getStaticPaths() {
+  return RUBRIQUES.map((rubrique) => ({
+    params: { rubrique: rubrique.slug },
+    props: { rubrique },
+  }));
+}
+
+const { rubrique } = Astro.props;
+const articles = await articlesParRubrique(rubrique.slug);
+
+/* Le premier article de la rubrique est traité en tête d'affiche, les suivants
+   en liste. Une rubrique de journal a elle aussi sa hiérarchie. */
+const [tete, ...suite] = articles;
+---
+
+<BaseLayout
+  titre={rubrique.nom}
+  description={rubrique.description}
+  rubriqueActive={rubrique.slug}
+>
+  <div class="enveloppe">
+    <header class="entete">
+      <h1 class="entete__titre">{rubrique.nom}</h1>
+      <p class="entete__description">{rubrique.description}</p>
+      <p class="entete__compte kicker">
+        {articles.length === 0
+          ? 'Aucun article publié'
+          : articles.length === 1
+            ? '1 article publié'
+            : `${articles.length} articles publiés`}
+      </p>
+    </header>
+
+    {
+      articles.length === 0 ? (
+        <p class="vide">
+          Cette rubrique n'a pas encore d'article. Si le sujet vous intéresse,
+          <a href="/contact">proposez-nous un papier</a> — le journal se construit avec
+          celles et ceux qui écrivent dedans.
+        </p>
+      ) : (
+        <div class="rubrique">
+          {tete && (
+            <div class="rubrique__tete">
+              <CarteArticle article={tete} montrerRubrique={false} prioritaire />
+            </div>
+          )}
+
+          {suite.length > 0 && (
+            <ul class="rubrique__liste" data-anim-liste>
+              {suite.map((article) => (
+                <li class="rubrique__element">
+                  <CarteArticle
+                    article={article}
+                    variante="liste"
+                    montrerRubrique={false}
+                  />
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      )
+    }
+  </div>
+</BaseLayout>
+
+<style>
+  .entete {
+    display: flex;
+    flex-direction: column;
+    gap: var(--e-sm);
+    max-width: var(--l-contenu);
+    padding-block: var(--e-xl) var(--e-lg);
+  }
+
+  .entete__titre {
+    margin: 0;
+    font-size: var(--t-titre-article);
+    font-weight: 700;
+  }
+
+  .entete__description {
+    margin: 0;
+    max-width: 34rem;
+    font-size: var(--t-chapo);
+    line-height: var(--i-chapo);
+    color: var(--encre);
+  }
+
+  .entete__compte {
+    margin: 0;
+    padding-top: var(--e-xs);
+    border-top: var(--trait) solid var(--filet);
+  }
+
+  .vide {
+    max-width: var(--l-mesure);
+    padding-block: var(--e-xl) var(--e-3xl);
+    border-top: var(--trait-appuye) solid var(--encre-titre);
+    margin-top: var(--e-md);
+  }
+
+  .rubrique {
+    display: flex;
+    flex-direction: column;
+    gap: var(--e-section);
+    padding-bottom: var(--e-section);
+    border-top: var(--trait-appuye) solid var(--encre-titre);
+    padding-top: var(--e-xl);
+  }
+
+  .rubrique__liste {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .rubrique__element + .rubrique__element {
+    margin-top: var(--e-lg);
+    padding-top: var(--e-lg);
+    border-top: var(--trait) solid var(--filet);
+  }
+
+  /* En tête de rubrique, l'article de tête reçoit une composition plus large. */
+  @media (min-width: 48rem) {
+    .rubrique__tete {
+      max-width: 34rem;
+    }
+  }
+</style>

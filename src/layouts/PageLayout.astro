@@ -1,0 +1,81 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import { dateLongue } from '../lib/dates';
+
+interface Props {
+  titre: string;
+  surtitre?: string;
+  description: string;
+  misAJour?: Date;
+}
+
+const { titre, surtitre, description, misAJour } = Astro.props;
+---
+
+{/* Gabarit des pages éditoriales : À propos, Équipe. Même colonne de lecture
+    que les articles, sans les métadonnées d'un article (auteur, temps de lecture). */}
+<BaseLayout titre={titre} description={description}>
+  {/* Les pages éditoriales sont cherchables au même titre que les articles. */}
+  <div class="enveloppe page" data-pagefind-body>
+    <header class="page__entete">
+      {surtitre && <p class="page__surtitre kicker">{surtitre}</p>}
+      <h1 class="page__titre">{titre}</h1>
+      <p class="page__description">{description}</p>
+    </header>
+
+    <div class="prose page__corps">
+      <slot />
+    </div>
+
+    {
+      misAJour && (
+        <p class="page__maj kicker">Page mise à jour le {dateLongue(misAJour)}</p>
+      )
+    }
+  </div>
+</BaseLayout>
+
+<style>
+  .page {
+    padding-block: var(--e-xl) var(--e-section);
+  }
+
+  .page__entete {
+    display: flex;
+    flex-direction: column;
+    gap: var(--e-sm);
+    max-width: var(--l-contenu);
+    padding-bottom: var(--e-lg);
+    border-bottom: var(--trait-appuye) solid var(--encre-titre);
+  }
+
+  .page__surtitre {
+    margin: 0;
+  }
+
+  .page__titre {
+    margin: 0;
+    font-size: var(--t-titre-article);
+    font-weight: 700;
+  }
+
+  .page__description {
+    margin: 0;
+    max-width: 34rem;
+    font-size: var(--t-chapo);
+    line-height: var(--i-chapo);
+    font-style: italic;
+    color: var(--encre);
+  }
+
+  .page__corps {
+    padding-top: var(--e-xl);
+  }
+
+  .page__maj {
+    max-width: var(--l-mesure);
+    margin-top: var(--e-xl);
+    padding-top: var(--e-sm);
+    border-top: var(--trait) solid var(--filet);
+  }
+</style>

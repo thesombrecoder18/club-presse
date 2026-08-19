@@ -1,0 +1,336 @@
+---
+import { getCollection, render } from 'astro:content';
+import { Image } from 'astro:assets';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import MetaArticle from '../../components/MetaArticle.astro';
+import CarteArticle from '../../components/CarteArticle.astro';
+import TitreSection from '../../components/TitreSection.astro';
+import { rubriqueParSlug } from '../../config/rubriques';
+import { tempsDeLecture } from '../../lib/tempsDeLecture';
+import { aLireEnsuite } from '../../lib/articles';
+import { dateLongue } from '../../lib/dates';
+
+export async function getStaticPaths() {
+  /* Les brouillons ne produisent aucune page : ils n'existent pas sur le site
+     publié. C'est le circuit de validation du cahier des charges, sans back-office. */
+  const articles = await getCollection('articles', ({ data }) => data.brouillon !== true);
+  return articles.map((article) => ({
+    params: { slug: article.id },
+    props: { article },
+  }));
+}
+
+const { article } = Astro.props;
+const { Content } = await render(article);
+
+const rubrique = rubriqueParSlug(article.data.rubrique);
+const lecture = tempsDeLecture(article.body ?? '');
+const suite = await aLireEnsuite(article);
+---
+
+<BaseLayout
+  titre={article.data.titre}
+  description={article.data.extrait}
+  rubriqueActive={article.data.rubrique}
+  type="article"
+  image={article.data.image}
+  imageAlt={article.data.imageAlt}
+  article={{
+    auteur: article.data.auteur,
+    datePublication: article.data.date,
+    dateModification: article.data.dateModification,
+    rubrique: rubrique.nom,
+    tags: article.data.tags,
+  }}
+>
+  {/* Filet de progression de lecture : 2 px en haut de la fenêtre, piloté par
+      la ScrollTimeline native. Purement décoratif, donc masqué à l'assistance. */}
+  <div class="progression" aria-hidden="true">
+    <div class="progression__barre" data-progression></div>
+  </div>
+
+  {/* `data-pagefind-body` : dès qu'un seul document le porte, Pagefind
+      n'indexe plus que ceux-là. Les pages de liste (accueil, rubriques, tags)
+      sortent donc de la recherche — on cherche des articles, pas des sommaires. */}
+  <article class="enveloppe article" data-corps-article data-pagefind-body>
+    <header class="article__entete">
+      <nav class="article__fil" aria-label="Fil d'Ariane">
+        <a href={`/rubrique/${rubrique.slug}`}>{rubrique.nom}</a>
+      </nav>
+
+      <h1 class="article__titre">{article.data.titre}</h1>
+
+      <p class="article__chapo">{article.data.extrait}</p>
+
+      <MetaArticle
+        auteur={article.data.auteur}
+        date={article.data.date}
+        lecture={lecture}
+        class="article__meta"
+      />
+
+      {
+        article.data.provisoire && (
+          <p class="article__provisoire">
+            <strong>Texte provisoire.</strong> Cet article attend d'être complété par la
+            rédaction. Il est publié en l'état pour ouvrir la rubrique.
+          </p>
+        )
+      }
+    </header>
+
+    {
+      article.data.image && (
+        <figure class="article__figure">
+          <Image
+            src={article.data.image}
+            alt={article.data.imageAlt ?? ''}
+            widths={[480, 768, 1100, 1500]}
+            sizes="(min-width: 60rem) 46rem, 94vw"
+            loading="eager"
+            fetchpriority="high"
+            class="article__image"
+          />
+          {article.data.imageCredit && (
+            <figcaption class="article__credit">{article.data.imageCredit}</figcaption>
+          )}
+        </figure>
+      )
+    }
+
+    <div class="prose article__corps">
+      <Content />
+    </div>
+
+    <footer class="article__pied">
+      {
+        article.data.lienSource && (
+          <p class="article__source">
+            <a href={article.data.lienSource.url} rel="noopener noreferrer" target="_blank">
+              {article.data.lienSource.libelle}
+              <span class="lecture-ecran"> (nouvel onglet)</span>
+            </a>
+          </p>
+        )
+      }
+
+      {
+        article.data.dateModification && (
+          <p class="article__maj">
+            Mis à jour le {dateLongue(article.data.dateModification)}.
+          </p>
+        )
+      }
+
+      {
+        article.data.tags.length > 0 && (
+          <div class="article__tags">
+            <h2 class="article__tags-titre kicker">Mots-clés</h2>
+            <ul class="article__tags-liste">
+              {article.data.tags.map((tag) => (
+                <li>
+                  <a href={`/tags/${tag}`} class="article__tag">
+                    {tag}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )
+      }
+    </footer>
+  </article>
+
+  {/* Le bloc « à lire ensuite » est hors de l'article : il ne doit pas polluer
+      l'extrait de recherche avec les titres d'autres papiers. */}
+  {
+    suite.length > 0 && (
+      <section class="enveloppe suite" aria-labelledby="titre-suite" data-pagefind-ignore>
+        <TitreSection titre="À lire ensuite" id="titre-suite" niveau={2} />
+        <div class="suite__grille" data-anim-liste>
+          {suite.map((autre) => (
+            <CarteArticle article={autre} />
+          ))}
+        </div>
+      </section>
+    )
+  }
+</BaseLayout>
+
+<style>
+  /* --- Progression de lecture ---------------------------------------------- */
+
+  .progression {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    height: var(--trait-appuye);
+    background-color: transparent;
+  }
+
+  .progression__barre {
+    height: 100%;
+    width: 100%;
+    background: var(--or-degrade);
+    transform: scaleX(0);
+    transform-origin: left;
+  }
+
+  /* --- Article --------------------------------------------------------------
+     Tout le contenu s'aligne sur une colonne unique, calée à gauche sur desktop
+     plutôt que centrée : la lecture reprend toujours au même point de l'écran. */
+
+  .article {
+    padding-block: var(--e-xl) var(--e-section);
+  }
+
+  .article__entete {
+    display: flex;
+    flex-direction: column;
+    gap: var(--e-md);
+    max-width: var(--l-contenu);
+    padding-bottom: var(--e-lg);
+  }
+
+  .article__fil {
+    font-family: var(--f-meta);
+    font-size: var(--t-meta);
+    letter-spacing: var(--a-meta);
+    text-transform: uppercase;
+    color: var(--gris-meta);
+  }
+
+  .article__titre {
+    margin: 0;
+    font-size: var(--t-titre-article);
+    font-weight: 700;
+    line-height: var(--i-serre);
+    font-variation-settings: 'SOFT' 0, 'WONK' 1, 'opsz' 100;
+  }
+
+  .article__chapo {
+    margin: 0;
+    max-width: 36rem;
+    font-size: var(--t-chapo);
+    line-height: var(--i-chapo);
+    font-style: italic;
+    color: var(--encre);
+  }
+
+  .article__meta {
+    padding-top: var(--e-xs);
+    border-top: var(--trait) solid var(--filet);
+  }
+
+  /* Bandeau d'honnêteté : un texte provisoire ne circule jamais sans le dire. */
+  .article__provisoire {
+    margin: 0;
+    padding: var(--e-sm) var(--e-md);
+    border-left: var(--trait-appuye) solid var(--encre-titre);
+    background-color: var(--papier-teinte);
+    font-size: 0.9375rem;
+    line-height: 1.55;
+  }
+
+  /* --- Image de couverture --------------------------------------------------- */
+
+  .article__figure {
+    margin: 0 0 var(--e-xl);
+    max-width: var(--l-contenu);
+  }
+
+  .article__image {
+    width: 100%;
+    aspect-ratio: 3 / 2;
+    object-fit: cover;
+    background-color: var(--papier-teinte);
+  }
+
+  .article__credit {
+    margin-top: var(--e-2xs);
+    font-family: var(--f-meta);
+    font-size: var(--t-meta-sm);
+    color: var(--gris-meta);
+  }
+
+  /* --- Pied d'article --------------------------------------------------------- */
+
+  .article__pied {
+    display: flex;
+    flex-direction: column;
+    gap: var(--e-md);
+    max-width: var(--l-contenu);
+    margin-top: var(--e-xl);
+    padding-top: var(--e-md);
+    border-top: var(--trait-appuye) solid var(--encre-titre);
+  }
+
+  .article__source {
+    margin: 0;
+    font-size: 1.0625rem;
+  }
+
+  .article__maj {
+    margin: 0;
+    font-family: var(--f-meta);
+    font-size: var(--t-meta);
+    color: var(--gris-meta);
+  }
+
+  .article__tags-titre {
+    margin: 0 0 var(--e-xs);
+  }
+
+  .article__tags-liste {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--e-xs);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* Les mots-clés sont des liens encadrés d'un filet, pas des pastilles pleines. */
+  .article__tag {
+    display: inline-block;
+    padding: var(--e-2xs) var(--e-sm);
+    border: var(--trait) solid var(--filet-appuye);
+    font-size: 0.9375rem;
+    text-decoration: none;
+    color: var(--encre);
+    transition:
+      border-color var(--duree-rapide) var(--courbe),
+      color var(--duree-rapide) var(--courbe);
+  }
+
+  .article__tag:hover,
+  .article__tag:focus-visible {
+    border-color: var(--encre-titre);
+  }
+
+  /* --- À lire ensuite ---------------------------------------------------------- */
+
+  .suite {
+    padding-block: var(--e-section);
+    border-top: var(--trait) solid var(--filet);
+  }
+
+  .suite__grille {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--e-xl);
+  }
+
+  @media (min-width: 34rem) {
+    .suite__grille {
+      grid-template-columns: repeat(2, 1fr);
+      gap: var(--e-lg) var(--e-xl);
+    }
+  }
+
+  @media (min-width: 60rem) {
+    .suite__grille {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+</style>

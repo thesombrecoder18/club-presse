@@ -1,0 +1,85 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { RUBRIQUES } from '../config/rubriques';
+---
+
+<BaseLayout
+  titre="Page introuvable"
+  description="Cette adresse ne correspond à aucune page du journal."
+  sansIndexation
+>
+  <div class="enveloppe erreur">
+    <p class="erreur__code kicker">Erreur 404</p>
+    <h1 class="erreur__titre">Cette page n'existe pas</h1>
+    <p class="erreur__texte">
+      L'adresse demandée ne correspond à aucun article du journal. Le lien est peut-être
+      erroné, ou l'article a été renommé.
+    </p>
+
+    <nav class="erreur__pistes" aria-label="Où aller ensuite">
+      <p class="erreur__etiquette kicker">Reprendre la lecture</p>
+      <ul class="erreur__liste">
+        <li><a href="/">Une du journal</a></li>
+        {
+          RUBRIQUES.map((rubrique) => (
+            <li>
+              <a href={`/rubrique/${rubrique.slug}`}>{rubrique.nom}</a>
+            </li>
+          ))
+        }
+        <li><a href="/recherche">Rechercher un article</a></li>
+      </ul>
+    </nav>
+  </div>
+</BaseLayout>
+
+<style>
+  .erreur {
+    max-width: var(--l-contenu);
+    padding-block: var(--e-2xl) var(--e-3xl);
+  }
+
+  .erreur__code {
+    margin: 0 0 var(--e-sm);
+  }
+
+  .erreur__titre {
+    margin: 0 0 var(--e-md);
+    font-size: var(--t-titre-article);
+    font-weight: 700;
+  }
+
+  .erreur__texte {
+    margin: 0;
+    max-width: var(--l-mesure);
+    font-size: var(--t-chapo);
+    line-height: var(--i-chapo);
+  }
+
+  .erreur__pistes {
+    margin-top: var(--e-xl);
+    padding-top: var(--e-md);
+    border-top: var(--trait-appuye) solid var(--encre-titre);
+  }
+
+  .erreur__etiquette {
+    margin: 0 0 var(--e-sm);
+  }
+
+  .erreur__liste {
+    display: flex;
+    flex-direction: column;
+    gap: var(--e-2xs);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  @media (min-width: 40rem) {
+    .erreur__liste {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--e-xs) var(--e-lg);
+    }
+  }
+</style>

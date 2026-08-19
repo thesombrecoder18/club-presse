@@ -1,0 +1,395 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { ECOLE, CLE_FORMULAIRE } from '../config/journal';
+
+/**
+ * Formulaire de contact / proposition d'article.
+ *
+ * Un site statique ne traite pas un envoi : Web3Forms s'en charge (gratuit,
+ * sans compte à créer côté visiteur). La clé publique vient de `.env`.
+ * Sans clé, on affiche un repli honnête plutôt qu'un formulaire qui ne part
+ * nulle part — un formulaire muet est pire que pas de formulaire.
+ */
+const formulaireActif = CLE_FORMULAIRE.length > 0;
+const courrielRedaction = ECOLE.courriel;
+---
+
+<BaseLayout
+  titre="Contact"
+  description="Proposer un article, signaler une erreur ou écrire à la rédaction du journal."
+>
+  <div class="enveloppe contact">
+    <header class="contact__entete">
+      <h1 class="contact__titre">Écrire au journal</h1>
+      <p class="contact__intro">
+        Une info à nous transmettre, un papier à proposer, une erreur à signaler dans un
+        de nos articles : cette page est faite pour ça.
+      </p>
+    </header>
+
+    <div class="contact__colonnes">
+      <section class="contact__form-bloc" aria-labelledby="titre-formulaire">
+        <h2 class="contact__sous-titre" id="titre-formulaire">Le formulaire</h2>
+
+        {
+          formulaireActif ? (
+            <form class="formulaire" id="formulaire-contact" method="POST">
+              <input type="hidden" name="access_key" value={CLE_FORMULAIRE} />
+              <input
+                type="hidden"
+                name="subject"
+                value="Nouveau message — journal Club Presse ESP"
+              />
+
+              {/* Piège à robots : invisible à l'œil, mais pas masqué aux lecteurs
+                  d'écran par `display:none` — il est simplement hors champ et
+                  explicitement marqué comme à ignorer. */}
+              <div class="formulaire__piege" aria-hidden="true">
+                <label for="site">Ne remplissez pas ce champ</label>
+                <input type="text" id="site" name="botcheck" tabindex="-1" autocomplete="off" />
+              </div>
+
+              <div class="formulaire__champ">
+                <label for="nom">Votre nom</label>
+                <input type="text" id="nom" name="nom" required autocomplete="name" />
+              </div>
+
+              <div class="formulaire__champ">
+                <label for="courriel">Votre adresse e-mail</label>
+                <input
+                  type="email"
+                  id="courriel"
+                  name="email"
+                  required
+                  autocomplete="email"
+                />
+              </div>
+
+              <div class="formulaire__champ">
+                <label for="objet">Objet</label>
+                <select id="objet" name="objet">
+                  <option value="Proposition d'article">Proposer un article</option>
+                  <option value="Rejoindre la rédaction">Rejoindre la rédaction</option>
+                  <option value="Signalement d'erreur">Signaler une erreur</option>
+                  <option value="Autre">Autre</option>
+                </select>
+              </div>
+
+              <div class="formulaire__champ">
+                <label for="message">Votre message</label>
+                <textarea id="message" name="message" rows="7" required />
+              </div>
+
+              <button type="submit" class="formulaire__envoyer">Envoyer</button>
+
+              <p class="formulaire__etat" id="etat-formulaire" role="status" aria-live="polite" />
+            </form>
+          ) : (
+            <div class="contact__repli">
+              <p>
+                Le formulaire n'est pas encore branché : il attend sa clé
+                <a href="https://web3forms.com" rel="noopener noreferrer" target="_blank">
+                  Web3Forms
+                </a>
+                (gratuite). En attendant, écrivez-nous directement.
+              </p>
+              <p class="contact__repli-adresse">
+                <a href={`mailto:${courrielRedaction}`}>{courrielRedaction}</a>
+              </p>
+              <p class="contact__repli-note">
+                Pour le développeur : créer la clé, puis la poser dans un fichier
+                <code>.env</code> à la racine —
+                <code>PUBLIC_WEB3FORMS_KEY="votre-clé"</code>. Le formulaire apparaît
+                au build suivant.
+              </p>
+            </div>
+          )
+        }
+      </section>
+
+      <aside class="contact__infos" aria-labelledby="titre-infos">
+        <h2 class="contact__sous-titre" id="titre-infos">Nous trouver</h2>
+
+        <div class="contact__bloc">
+          <p class="contact__etiquette kicker">L'école</p>
+          <address class="contact__adresse">
+            {ECOLE.nom}<br />
+            {ECOLE.universite}<br />
+            {ECOLE.adresse}<br />
+            {ECOLE.ville}
+          </address>
+        </div>
+
+        <div class="contact__bloc">
+          <p class="contact__etiquette kicker">Téléphone</p>
+          <p><a href={`tel:${ECOLE.telephoneLien}`}>{ECOLE.telephone}</a></p>
+        </div>
+
+        <div class="contact__bloc">
+          <p class="contact__etiquette kicker">Horaires d'ouverture</p>
+          <p>{ECOLE.horaires}</p>
+        </div>
+
+        <div class="contact__bloc">
+          <p class="contact__etiquette kicker">Écrire pour le journal</p>
+          <p>
+            Aucune expérience n'est demandée. Le Club Presse accueille les débutant·e·s :
+            on apprend en écrivant, et tout article est relu avant publication.
+          </p>
+        </div>
+      </aside>
+    </div>
+  </div>
+</BaseLayout>
+
+<script>
+  /* Envoi en arrière-plan : le visiteur reste sur la page et reçoit une réponse
+     annoncée par `aria-live`, plutôt qu'une redirection vers un service tiers. */
+  const formulaire = document.getElementById('formulaire-contact') as HTMLFormElement | null;
+  const etat = document.getElementById('etat-formulaire');
+
+  if (formulaire && etat) {
+    formulaire.addEventListener('submit', async (evenement) => {
+      evenement.preventDefault();
+
+      const bouton = formulaire.querySelector('button[type="submit"]') as HTMLButtonElement;
+      bouton.disabled = true;
+      etat.textContent = 'Envoi en cours…';
+      etat.dataset.ton = 'attente';
+
+      try {
+        const reponse = await fetch('https://api.web3forms.com/submit', {
+          method: 'POST',
+          headers: { Accept: 'application/json' },
+          body: new FormData(formulaire),
+        });
+
+        if (reponse.ok) {
+          formulaire.reset();
+          etat.textContent = 'Message envoyé. Merci — la rédaction vous répondra.';
+          etat.dataset.ton = 'succes';
+        } else {
+          etat.textContent = `L'envoi a échoué. Écrivez-nous directement par e-mail.`;
+          etat.dataset.ton = 'erreur';
+        }
+      } catch {
+        etat.textContent = `Connexion impossible. Vérifiez votre réseau, ou écrivez-nous par e-mail.`;
+        etat.dataset.ton = 'erreur';
+      } finally {
+        bouton.disabled = false;
+      }
+    });
+  }
+</script>
+
+<style>
+  .contact {
+    padding-block: var(--e-xl) var(--e-section);
+  }
+
+  .contact__entete {
+    max-width: var(--l-contenu);
+    padding-bottom: var(--e-lg);
+    border-bottom: var(--trait-appuye) solid var(--encre-titre);
+  }
+
+  .contact__titre {
+    margin: 0 0 var(--e-xs);
+    font-size: var(--t-titre-article);
+    font-weight: 700;
+  }
+
+  .contact__intro {
+    margin: 0;
+    max-width: 34rem;
+    font-size: var(--t-chapo);
+    line-height: var(--i-chapo);
+  }
+
+  .contact__colonnes {
+    display: flex;
+    flex-direction: column;
+    gap: var(--e-section);
+    padding-top: var(--e-xl);
+  }
+
+  .contact__sous-titre {
+    margin: 0 0 var(--e-md);
+    font-size: var(--t-titre-section);
+    font-weight: 700;
+  }
+
+  /* --- Formulaire ----------------------------------------------------------
+     Champs soulignés, pas encadrés : la page reste une page de journal. */
+
+  .formulaire {
+    display: flex;
+    flex-direction: column;
+    gap: var(--e-md);
+    max-width: 34rem;
+  }
+
+  .formulaire__champ {
+    display: flex;
+    flex-direction: column;
+    gap: var(--e-2xs);
+  }
+
+  .formulaire__champ label {
+    font-family: var(--f-meta);
+    font-size: var(--t-meta);
+    letter-spacing: var(--a-meta);
+    text-transform: uppercase;
+    color: var(--gris-meta);
+  }
+
+  .formulaire__champ input,
+  .formulaire__champ select,
+  .formulaire__champ textarea {
+    width: 100%;
+    min-height: 2.75rem;
+    padding: var(--e-xs) 0;
+    border: none;
+    border-bottom: var(--trait) solid var(--filet-appuye);
+    background: none;
+    font-family: var(--f-corps);
+    font-size: 1.0625rem;
+    color: var(--encre);
+    border-radius: 0;
+  }
+
+  .formulaire__champ textarea {
+    padding: var(--e-xs);
+    border: var(--trait) solid var(--filet-appuye);
+    resize: vertical;
+    line-height: 1.6;
+  }
+
+  .formulaire__champ input:focus-visible,
+  .formulaire__champ select:focus-visible,
+  .formulaire__champ textarea:focus-visible {
+    border-bottom-color: var(--encre-titre);
+  }
+
+  /* Champ-piège : sorti du flux visuel sans être masqué au clavier des robots. */
+  .formulaire__piege {
+    position: absolute;
+    left: -9999px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+
+  .formulaire__envoyer {
+    align-self: flex-start;
+    min-height: 2.75rem;
+    padding: var(--e-xs) var(--e-xl);
+    border: var(--trait-appuye) solid var(--encre-titre);
+    font-family: var(--f-titre);
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--encre-titre);
+    transition:
+      background-color var(--duree) var(--courbe),
+      color var(--duree) var(--courbe);
+  }
+
+  .formulaire__envoyer:hover:not(:disabled),
+  .formulaire__envoyer:focus-visible {
+    background-color: var(--encre-titre);
+    color: var(--papier);
+  }
+
+  .formulaire__envoyer:disabled {
+    opacity: 0.5;
+    cursor: progress;
+  }
+
+  .formulaire__etat {
+    margin: 0;
+    font-size: 0.9375rem;
+    min-height: 1.5em;
+  }
+
+  .formulaire__etat[data-ton='succes'] {
+    font-weight: 600;
+    color: var(--encre-titre);
+  }
+
+  /* L'erreur n'est jamais signalée par la seule couleur : le texte le dit. */
+  .formulaire__etat[data-ton='erreur'] {
+    font-weight: 600;
+    color: var(--encre-titre);
+    padding-left: var(--e-sm);
+    border-left: var(--trait-appuye) solid var(--encre-titre);
+  }
+
+  /* --- Repli sans clé -------------------------------------------------------- */
+
+  .contact__repli {
+    max-width: 34rem;
+    padding: var(--e-md);
+    border-left: var(--trait-appuye) solid var(--encre-titre);
+    background-color: var(--papier-teinte);
+  }
+
+  .contact__repli p + p {
+    margin-top: var(--e-sm);
+  }
+
+  .contact__repli-adresse {
+    font-size: 1.25rem;
+    font-family: var(--f-titre);
+  }
+
+  .contact__repli-note {
+    font-size: var(--t-legende);
+    color: var(--gris-meta);
+    line-height: 1.6;
+  }
+
+  .contact__repli-note code {
+    font-family: var(--f-meta);
+    font-size: 0.9em;
+  }
+
+  /* --- Colonne d'informations -------------------------------------------------- */
+
+  .contact__bloc + .contact__bloc {
+    margin-top: var(--e-lg);
+  }
+
+  .contact__etiquette {
+    margin: 0 0 var(--e-2xs);
+    padding-bottom: var(--e-2xs);
+    border-bottom: var(--trait) solid var(--filet);
+  }
+
+  .contact__adresse {
+    font-style: normal;
+    line-height: 1.65;
+  }
+
+  .contact__infos p {
+    margin: 0;
+    font-size: 0.9375rem;
+    line-height: 1.6;
+  }
+
+  @media (min-width: 60rem) {
+    .contact__colonnes {
+      flex-direction: row;
+      gap: var(--e-2xl);
+    }
+
+    .contact__form-bloc {
+      flex: 1 1 auto;
+    }
+
+    .contact__infos {
+      flex: 0 0 18rem;
+      padding-left: var(--e-xl);
+      border-left: var(--trait) solid var(--filet);
+    }
+  }
+</style>
