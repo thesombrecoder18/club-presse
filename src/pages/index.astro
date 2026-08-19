@@ -9,11 +9,21 @@ import { articleALaUne, articlesPublies, rubriquesGarnies } from '../lib/article
 const une = await articleALaUne();
 const tous = await articlesPublies();
 
-/* Le reste du sommaire, la une exclue : trois articles en vitrine, puis les
-   suivants en colonne de brèves. */
+/* Le reste du sommaire, la une exclue.
+   Les textes provisoires — appels à contributions ouvrant une rubrique vide —
+   sont écartés du haut de page : ils restent accessibles depuis leur rubrique,
+   mais un sommaire ne s'ouvre pas sur des articles en attente d'être écrits. */
 const reste = tous.filter((article) => article.id !== une?.id);
-const vitrine = reste.slice(0, 3);
-const breves = reste.slice(3, 9);
+const publiables = reste.filter((article) => !article.data.provisoire);
+
+/* La vitrine privilégie les articles illustrés : trois cartes dont une seule
+   porte une image font une rangée bancale. */
+const illustres = publiables.filter((article) => article.data.image);
+const sansImage = publiables.filter((article) => !article.data.image);
+const vitrine = [...illustres, ...sansImage].slice(0, 3);
+
+const enVitrine = new Set(vitrine.map((article) => article.id));
+const breves = publiables.filter((article) => !enVitrine.has(article.id)).slice(0, 6);
 
 /* Blocs par rubrique, construits sur ce qui reste après la vitrine et les
    brèves — l'accueil ne répète pas deux fois le même article. */
