@@ -1,0 +1,234 @@
+# Journal de décisions — V1
+
+Ce fichier consigne les choix techniques et éditoriaux du projet, **et leurs raisons**.
+Quiconque reprend le dépôt doit pouvoir comprendre pourquoi les choses sont ainsi
+avant de les changer. Chaque entrée est datée.
+
+Le cahier des charges fait autorité : [`cahier-des-charges/`](./cahier-des-charges/).
+Sur ce qu'il verrouille, on ne discute pas. Ce document ne tranche que ses points ouverts.
+
+---
+
+## D-01 · Nom du journal : « Club Presse ESP »
+
+**Date :** 19 août 2026 · **Statut :** arrêté (choix du commanditaire)
+
+Le cahier des charges laissait ouverte l'alternative entre un nom propre
+(« La Plume », « La Corniche »…) et la reprise du nom du club. Trois pistes ont été
+proposées :
+
+| Piste | Argument | Limite |
+|---|---|---|
+| **La Corniche** | L'ESP siège sur la Corniche Ouest : nom de lieu, court, sonne comme un vrai titre de presse | Ne dit pas d'emblée qui publie |
+| **La Plume** | Écho direct à la plume d'or du logo | Nom très répandu chez les journaux étudiants |
+| **Club Presse ESP** ✅ | Cohérence totale avec le logo fourni, zéro ambiguïté d'identité | Masthead plus long, à composer sur deux lignes en mobile |
+
+**Retenu : « Club Presse ESP »**, avec le surtitre « Journal en ligne de l'École ».
+
+Le nom n'est écrit qu'à **un seul endroit** : [`src/config/journal.ts`](../src/config/journal.ts).
+Le changer plus tard est une modification d'une ligne, qui se propage au masthead,
+aux balises `<title>`, à l'Open Graph, au flux RSS et au pied de page.
+
+---
+
+## D-02 · CSS natif avec tokens, pas de framework utilitaire
+
+**Date :** 19 août 2026 · **Statut :** arrêté (choix du commanditaire)
+
+Tailwind aurait accéléré l'écriture, mais le cahier des charges impose une esthétique
+**dessinée**, et le brief interdit explicitement tout design system emprunté. Le CSS natif
+gagne sur trois points qui comptent ici :
+
+1. **Zéro risque de « look framework ».** Aucune valeur par défaut à combattre.
+2. **Contrôle typographique total.** L'identité repose entièrement sur la typo, les filets
+   et le blanc — cela demande des `clamp()`, des `letter-spacing` et des rythmes verticaux
+   sur mesure, qui deviennent verbeux en classes utilitaires.
+3. **Reprise plus simple.** Le journal sera repris par des étudiant·e·s dont le CSS est
+   souvent le premier langage. Une feuille de tokens lisible est plus accueillante
+   qu'une configuration de thème.
+
+Mise en œuvre : [`src/styles/tokens.css`](../src/styles/tokens.css) pour les variables,
+[`src/styles/base.css`](../src/styles/base.css) pour le socle, puis des styles **scopés
+par composant** (Astro le fait nativement). Pas de fichier CSS géant.
+
+---
+
+## D-03 · L'or : trois valeurs, trois rôles
+
+**Date :** 19 août 2026 · **Statut :** arrêté
+
+Le cahier des charges annonce `#C9A24B` comme « or du logo », à caler sur le fichier réel.
+Vérification faite : **le logo ne contient pas cette valeur.** Échantillonnage de
+`club-presse-esp.png` (2172 × 724) :
+
+| Zone du logo | Valeurs dominantes mesurées |
+|---|---|
+| Lettrage « CLUB PRESSE ESP » | `#EABF52` (dominante), dégradé haut → bas `#EDC556` → `#E9BE50` |
+| Plume et cercle | jusqu'à `#E1A314` (ambre profond), et `#EDC046` |
+
+Surtout, un test de contraste écarte l'usage naïf : **`#C9A24B` sur blanc atteint ≈ 2,3:1**,
+loin sous le seuil AA de 4,5:1. Un or utilisé comme couleur de texte rendrait le site
+inaccessible — exactement ce que le cahier des charges refuse.
+
+D'où trois tokens aux rôles disjoints :
+
+| Token | Valeur | Usage autorisé |
+|---|---|---|
+| `--or` | `#C9A24B` | Filets, puces de rubrique, soulignements. **Jamais de texte.** |
+| `--or-vif` | `#EABF52` | Dégradé du filet de masthead, logo sur fond sombre |
+| `--or-encre` | `#8A6A1F` | **Seule valeur admise quand l'or doit porter du texte** (≥ 4,5:1 sur blanc) |
+
+**Conséquence sur les liens :** ils restent en encre noire, signalés par un **soulignement or**
+qui s'épaissit au survol et au focus. La couleur ne porte jamais seule une information —
+un lecteur daltonien ou un écran mal calibré ne perdent rien.
+
+---
+
+## D-04 · Pas de maquette d'administration en V1
+
+**Date :** 19 août 2026 · **Statut :** arrêté
+
+Le cahier des charges la déclare optionnelle et prévient qu'elle « ne doit pas mobiliser
+d'effort au détriment de l'expérience lecteur ». Une interface non fonctionnelle
+risquerait en plus de laisser croire à un back-office qui n'existe pas. Reporté en V2,
+où elle sera réelle. La chaîne de publication V1 est documentée dans le
+[README](../README.md#-ajouter-un-article) : branche → pull request → relecture → fusion.
+
+---
+
+## D-05 · Temps de lecture calculé par un utilitaire maison
+
+**Date :** 19 août 2026 · **Statut :** arrêté
+
+Les plugins `remark-reading-time` habituels s'accrochent au pipeline Markdown, et Astro 7
+a modifié ce pipeline. Plutôt qu'une dépendance sensible aux montées de version, le calcul
+se fait dans [`src/lib/tempsDeLecture.ts`](../src/lib/tempsDeLecture.ts) : comptage de mots
+sur le corps de l'article, base **200 mots/minute** (rythme de lecture en français sur écran),
+arrondi à la minute supérieure, minimum 1.
+
+Le cahier des charges l'exige : **jamais saisi à la main**. La fonction est pure, donc
+testable et stable dans le temps.
+
+---
+
+## D-06 · Recherche : Pagefind en CLI + interface maison
+
+**Date :** 19 août 2026 · **Statut :** arrêté
+
+Pagefind indexe le HTML **après** le build et sert tout en statique — aucun serveur, aucune
+clé d'API, aucun coût à la requête. C'est la recommandation du cahier des charges et elle
+est bonne.
+
+Deux façons de l'intégrer :
+
+- l'UI clé en main (`pagefind-ui`) — rapide, mais elle **apporte son propre CSS**, avec ses
+  arrondis, ses ombres et sa palette. Elle entrerait frontalement en conflit avec la charte ;
+- la **JS API** (`/pagefind/pagefind.js`), qui renvoie `url`, `meta.title` et `excerpt`
+  (les termes trouvés sont déjà entourés de `<mark>`) et nous laisse écrire notre markup.
+
+**Retenu : la JS API**, avec des résultats composés comme des entrées de journal.
+L'indexation tourne dans un script `postbuild`, donc `npm run build` reste la seule
+commande à connaître. Aucune intégration tierce dans la chaîne : rien à mettre à jour
+quand Astro monte de version.
+
+---
+
+## D-07 · Animations : Motion, discrètes et interruptibles
+
+**Date :** 19 août 2026 · **Statut :** arrêté
+
+Motion (motion.dev) est la seule bibliothèque qui exécute les animations liées au scroll
+sur la **ScrollTimeline native** du navigateur quand elle est disponible — donc hors du
+thread principal — et son `inView` s'appuie sur un IntersectionObserver mutualisé.
+Le poids est négligeable : ≈ 2,3 ko pour `animate`, ≈ 0,5 ko pour `inView`.
+
+Ce qui est animé, et rien d'autre :
+
+| Effet | Mise en œuvre |
+|---|---|
+| Apparition des blocs au scroll | `inView` : opacité 0 → 1 + translation de 8 px, `stagger` 40 ms dans les listes |
+| Soulignement des titres au survol | CSS pur (`background-size`), aucun JS |
+| Progression de lecture de l'article | `scroll()` sur ScrollTimeline, filet de 2 px |
+
+**Garde-fou non négociable :** sous `prefers-reduced-motion: reduce`, le script sort avant
+d'animer quoi que ce soit et le contenu est visible d'emblée. Les états initiaux sont posés
+en JS, jamais en CSS — ainsi, si le JS échoue, le contenu reste lisible plutôt que
+transparent pour toujours.
+
+---
+
+## D-08 · Domaine : sous-domaine `.pages.dev` pour démarrer
+
+**Date :** 19 août 2026 · **Statut :** arrêté, révisable
+
+0 FCFA, HTTPS inclus, disponible immédiatement. Un domaine `.com` (≈ 4 000–5 500 FCFA la
+première année, ≈ 8 000 FCFA au renouvellement) se branche plus tard sans rien casser :
+il suffira de mettre à jour `site` dans `astro.config.mjs` — d'où le fait que cette valeur
+ne soit écrite qu'à un seul endroit. Procédure dans le [README](../README.md#-déploiement).
+
+---
+
+## D-09 · Un article = un dossier
+
+**Date :** 19 août 2026 · **Statut :** arrêté
+
+```
+src/content/articles/resultats-concours-dut-2026/
+├─ index.md          ← le texte
+└─ couverture.jpg    ← son image
+```
+
+Plutôt qu'un `.md` isolé et un dossier d'images global. L'image vit **à côté** de son texte :
+ajouter, renommer ou supprimer un article devient une opération atomique, et personne ne
+laisse traîner d'image orpheline. Le nom du dossier fait le slug de l'URL.
+
+---
+
+## Synthèse des recherches préalables
+
+### Mise en avant éditoriale
+
+Ce que font les rédactions en ligne dont la lecture fonctionne, et ce qu'on en retient :
+
+- **Une seule hiérarchie lisible au premier écran.** Le motif dominant reste « une + grille » :
+  un sujet phare traité en grand, puis des secondaires. Ce qui distingue les bons des autres,
+  c'est le **contraste d'échelle** — une une deux à trois fois plus grosse que le reste,
+  pas 20 % plus grosse. Appliqué : la une porte un titre en `clamp(2.4rem … 4.5rem)` quand
+  les secondaires plafonnent à `1.35rem`.
+- **Séparer par des filets, pas par des cartes.** Les grilles de cartes à ombre portée
+  uniformisent tout et effacent la hiérarchie : chaque sujet reçoit visuellement le même poids.
+  Les journaux imprimés séparent par des filets et par le blanc — ce qui laisse la taille du
+  titre porter seule la hiérarchie. C'est aussi ce qui éloigne le plus sûrement du template.
+- **Confort de lecture longue.** Mesure de 60 à 70 signes, interligne généreux (1,7),
+  corps ≥ 18 px en mobile. La colonne de texte est plus étroite que la colonne d'image :
+  le texte ne doit pas s'étirer sous prétexte que l'écran est large.
+- **Découvrabilité.** Open Graph et Twitter Card par article — un lien partagé sur WhatsApp
+  ou Facebook sans image est un lien qu'on ne clique pas. JSON-LD `NewsArticle` pour que
+  Google identifie auteur et date.
+
+### Animations
+
+Étude des patterns de [motion.dev](https://motion.dev) :
+
+- `inView` déclenche **une seule fois** par défaut : c'est le bon comportement éditorial.
+  Une animation qui se rejoue à chaque passage devient un tic.
+- Les distances courtes se lisent comme de la mise en page, les longues comme un effet.
+  8 px et 400 ms : le lecteur enregistre que le bloc est arrivé, sans attendre.
+- `stagger` sur une liste crée une lecture séquentielle — utile sur une colonne de brèves,
+  ridicule sur un article unique. Réservé aux listes de trois éléments et plus.
+- `scroll()` sur ScrollTimeline native : la progression de lecture ne coûte pas un
+  `scroll` listener sur le thread principal.
+- Aucune animation d'entrée sur la une. Le sujet phare doit être **là**, immédiatement.
+
+---
+
+## Points laissés ouverts
+
+- **Rythme de publication** (hebdomadaire / bimensuel) — décision éditoriale du Club,
+  sans incidence technique.
+- **Achat d'un domaine** — voir D-08, révisable à tout moment.
+- **Clé Web3Forms** du formulaire de contact — à créer par le Club et à renseigner dans
+  `.env` (voir `.env.example`). Le formulaire est fonctionnel dès que la clé est là.
+- **Photographies** — les images d'illustration reprises de esp.sn sont créditées `© ESP`.
+  Le Club gagnerait à produire ses propres photos : c'est ce qui fera la différence
+  visuelle du journal, puisque les images sont la seule couleur du site.
