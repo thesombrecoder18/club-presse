@@ -1,4 +1,6 @@
 ---
+import { Image } from 'astro:assets';
+import logo from '../assets/logo/masthead.png';
 import { JOURNAL } from '../config/journal';
 import NavRubriques from './NavRubriques.astro';
 import { dateLongue } from '../lib/dates';
@@ -7,8 +9,8 @@ interface Props {
   /** Slug de la rubrique courante, pour la signaler dans le menu. */
   rubriqueActive?: string;
   /**
-   * `complet` : la une du journal, nom en très grand (page d'accueil).
-   * `compact` : bandeau réduit, pour ne pas repousser l'article (pages internes).
+   * `complet` : la une du journal, logo en grand (page d'accueil).
+   * `compact` : bandeau réduit, pour ne pas repousser l'article.
    */
   variante?: 'complet' | 'compact';
 }
@@ -22,42 +24,71 @@ const aujourdhui = dateLongue(new Date());
 const BaliseTitre = variante === 'complet' ? 'h1' : 'p';
 ---
 
+{/*
+  Le masthead est un bandeau d'encre noire portant le logo en or.
+  C'est le seul endroit du site où le noir occupe une surface : le journal
+  s'ouvre sur son logo, exactement tel qu'il est, puis la page redevient
+  du papier blanc. Le logo n'est donc pas posé sur le site — le site sort de lui.
+*/}
 <header class:list={['masthead', `masthead--${variante}`]}>
-  <div class="enveloppe">
-    <p class="masthead__surtitre kicker">
-      <span>{JOURNAL.surtitre}</span>
-      <span class="masthead__point" aria-hidden="true">·</span>
-      <time datetime={new Date().toISOString().split('T')[0]}>{aujourdhui}</time>
-    </p>
+  <div class="masthead__bandeau">
+    <div class="enveloppe">
+      <p class="masthead__surtitre">
+        <span>{JOURNAL.surtitre}</span>
+        <span class="masthead__point" aria-hidden="true">·</span>
+        <time datetime={new Date().toISOString().split('T')[0]}>{aujourdhui}</time>
+      </p>
 
-    {/* Le filet d'or : signature du journal, seul dégradé du site. */}
-    <div class="masthead__filet-or" role="presentation"></div>
+      <BaliseTitre class="masthead__titre">
+        <a href="/" class="masthead__lien">
+          <Image
+            src={logo}
+            alt={JOURNAL.nom}
+            widths={[480, 760, 1100, 1600]}
+            sizes="(min-width: 60rem) 46rem, 88vw"
+            loading="eager"
+            fetchpriority="high"
+            class="masthead__logo"
+          />
+        </a>
+      </BaliseTitre>
 
-    <BaliseTitre class="masthead__titre">
-      <a href="/" class="masthead__lien">
-        {JOURNAL.nom}
-      </a>
-    </BaliseTitre>
-
-    {
-      variante === 'complet' && (
-        <p class="masthead__baseline">
-          Écrit par les étudiant·e·s de l'École Supérieure Polytechnique de Dakar
-        </p>
-      )
-    }
+      {
+        variante === 'complet' && (
+          <p class="masthead__baseline">
+            Écrit par les étudiant·e·s de l'École Supérieure Polytechnique de Dakar
+          </p>
+        )
+      }
+    </div>
   </div>
+
+  {/* Le filet d'or fait la couture entre le bandeau et le papier. */}
+  <div class="masthead__filet-or" role="presentation"></div>
 
   <NavRubriques rubriqueActive={rubriqueActive} />
 </header>
 
 <style>
   .masthead {
-    border-bottom: var(--trait) solid var(--filet-appuye);
     background-color: var(--papier);
   }
 
-  /* --- Surtitre : mono gris, au-dessus du filet ---------------------------- */
+  /* --- Le bandeau d'encre --------------------------------------------------- */
+
+  .masthead__bandeau {
+    background-color: #000;
+    padding-block: var(--e-md);
+    text-align: center;
+  }
+
+  .masthead--complet .masthead__bandeau {
+    padding-block: var(--e-lg) var(--e-md);
+  }
+
+  /* --- Surtitre, en or sourd sur le noir ------------------------------------
+     Sur fond noir, l'or du logo passe largement le seuil AA : c'est le seul
+     contexte où l'or peut porter du texte. */
 
   .masthead__surtitre {
     display: flex;
@@ -65,19 +96,66 @@ const BaliseTitre = variante === 'complet' ? 'h1' : 'p';
     align-items: baseline;
     justify-content: center;
     gap: 0 var(--e-xs);
-    padding-top: var(--e-md);
-    padding-bottom: var(--e-sm);
+    margin: 0 0 var(--e-md);
+    font-family: var(--f-meta);
     font-size: var(--t-meta-sm);
-    text-align: center;
+    letter-spacing: var(--a-meta);
+    text-transform: uppercase;
+    color: var(--or-vif);
+    font-variant-numeric: lining-nums tabular-nums;
+  }
+
+  .masthead--compact .masthead__surtitre {
+    margin-bottom: var(--e-sm);
   }
 
   .masthead__point {
-    color: var(--filet-appuye);
+    opacity: 0.5;
   }
 
-  /* --- Le filet d'or -------------------------------------------------------
-     3 px sur la page d'accueil, 2 px ailleurs. C'est la seule surface où l'or
-     s'étend, et il ne dépasse jamais quelques pixels de haut. */
+  /* --- Le logo -------------------------------------------------------------- */
+
+  .masthead__titre {
+    margin: 0;
+    line-height: 0;
+  }
+
+  .masthead__lien {
+    display: inline-block;
+    text-decoration: none;
+    /* Le fond du logo étant noir comme le bandeau, la césure est invisible :
+       le logo n'est pas posé sur une bande, il en fait partie. */
+    padding: var(--e-2xs);
+  }
+
+  .masthead__lien:focus-visible {
+    outline-color: var(--or-vif);
+    box-shadow: 0 0 0 6px rgb(234 191 82 / 0.25);
+  }
+
+  .masthead__logo {
+    width: min(46rem, 88vw);
+    height: auto;
+  }
+
+  .masthead--compact .masthead__logo {
+    width: min(20rem, 62vw);
+  }
+
+  /* --- Baseline (accueil seulement) ----------------------------------------- */
+
+  .masthead__baseline {
+    margin: var(--e-md) 0 0;
+    font-family: var(--f-corps);
+    font-style: italic;
+    font-size: 0.9375rem;
+    line-height: 1.45;
+    text-wrap: balance;
+    /* Gris clair sur noir : 9,7:1, très au-delà du seuil AA. */
+    color: #b8b8b8;
+  }
+
+  /* --- Le filet d'or -------------------------------------------------------- */
 
   .masthead__filet-or {
     height: var(--trait-appuye);
@@ -86,70 +164,5 @@ const BaliseTitre = variante === 'complet' ? 'h1' : 'p';
 
   .masthead--complet .masthead__filet-or {
     height: var(--trait-masthead);
-  }
-
-  /* --- Le nom du journal ---------------------------------------------------
-     Fraunces en capitales, très large approche : la composition d'une une.
-     `text-wrap: balance` évite qu'un mot seul tombe sur la deuxième ligne
-     quand le nom passe en deux lignes sur petit écran. */
-
-  .masthead__titre {
-    margin: 0;
-    padding-block: var(--e-md) var(--e-sm);
-    font-family: var(--f-titre);
-    font-size: var(--t-masthead);
-    font-weight: 900;
-    line-height: var(--i-serre);
-    letter-spacing: var(--a-masthead);
-    text-transform: uppercase;
-    text-align: center;
-    text-wrap: balance;
-    color: var(--encre-titre);
-    font-variation-settings: 'SOFT' 0, 'WONK' 0, 'opsz' 144;
-  }
-
-  .masthead--compact .masthead__titre {
-    font-size: clamp(1.35rem, 4.5vw, 2rem);
-    padding-block: var(--e-sm) var(--e-xs);
-  }
-
-  /* Le nom du journal ne se souligne pas : c'est un logotype, pas un lien de
-     texte courant. La cible reste évidemment cliquable et focusable. */
-  .masthead__lien {
-    text-decoration: none;
-    display: inline-block;
-    /* Garantit une cible d'au moins 24 px de haut même en variante compacte,
-       où le nom du journal est composé petit. */
-    padding-block: 0.15em;
-  }
-
-  .masthead__lien:hover,
-  .masthead__lien:focus-visible {
-    color: var(--encre);
-  }
-
-  /* --- Baseline (accueil seulement) ---------------------------------------- */
-
-  .masthead__baseline {
-    margin: 0;
-    padding-bottom: var(--e-md);
-    font-family: var(--f-corps);
-    font-style: italic;
-    font-size: 0.9375rem;
-    line-height: 1.4;
-    text-align: center;
-    text-wrap: balance;
-    color: var(--gris-meta);
-  }
-
-  /* Au-delà du pli mobile, la une du journal peut respirer davantage. */
-  @media (min-width: 48rem) {
-    .masthead--complet .masthead__titre {
-      padding-block: var(--e-lg) var(--e-sm);
-    }
-
-    .masthead--complet .masthead__surtitre {
-      padding-top: var(--e-lg);
-    }
   }
 </style>

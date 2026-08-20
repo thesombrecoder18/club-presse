@@ -27,31 +27,43 @@ export default defineConfig({
   // Les `fallbacks` sont choisis pour leurs métriques proches, ce qui limite
   // le décalage de mise en page au chargement (CLS).
   fonts: [
+    // Noto Serif Display est la police dont le dessin colle au lettrage du logo :
+    // serifs plats et fins, fûts robustes, contraste modéré (voir docs/DECISIONS.md · D-13).
+    // Son compagnon de texte, Noto Serif, est dessiné avec elle : l'ensemble
+    // du site parle d'une seule voix, celle du logo.
+    // Les deux Noto sont demandées en **plage variable** (`'400 700'`) : un seul
+    // fichier couvre toutes les graisses, au lieu d'une instance statique par
+    // graisse. Mesuré sur ce projet : 12 fichiers et 1 Mo en statique, contre
+    // 4 fichiers et une fraction de ce poids en variable.
+    // Les titres ne sont jamais en italique — tous les italiques du site
+    // relèvent du texte courant — donc Display n'embarque pas cette variante.
     {
       provider: fontProviders.google(),
-      name: 'Fraunces',
+      name: 'Noto Serif Display',
       cssVariable: '--police-titre',
-      weights: [400, 600, 700, 900],
-      styles: ['normal', 'italic'],
-      subsets: ['latin', 'latin-ext'],
+      weights: [400, 700],
+      styles: ['normal'],
+      subsets: ['latin'],
       fallbacks: ['Georgia', 'Times New Roman', 'serif'],
     },
     {
       provider: fontProviders.google(),
-      name: 'Newsreader',
+      name: 'Noto Serif',
       cssVariable: '--police-corps',
-      weights: [400, 500, 600],
+      weights: [400, 700],
       styles: ['normal', 'italic'],
-      subsets: ['latin', 'latin-ext'],
+      subsets: ['latin'],
       fallbacks: ['Georgia', 'Times New Roman', 'serif'],
     },
+    // Space Mono n'existe qu'en statique, et seule la graisse normale sert :
+    // les kickers tirent leur présence des capitales et de l'approche.
     {
       provider: fontProviders.google(),
       name: 'Space Mono',
       cssVariable: '--police-meta',
-      weights: [400, 700],
+      weights: [400],
       styles: ['normal'],
-      subsets: ['latin', 'latin-ext'],
+      subsets: ['latin'],
       fallbacks: ['ui-monospace', 'SFMono-Regular', 'monospace'],
     },
   ],

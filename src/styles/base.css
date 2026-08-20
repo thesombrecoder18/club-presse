@@ -69,7 +69,7 @@ button {
   cursor: pointer;
 }
 
-/* Titres : Fraunces, noir profond, jamais en gras par défaut — c'est la taille
+/* Titres : Noto Serif Display, noir profond — c'est la taille
    et la graisse optique qui portent la hiérarchie, pas le bold. */
 h1,
 h2,
@@ -77,13 +77,10 @@ h3,
 h4 {
   font-family: var(--f-titre);
   color: var(--encre-titre);
-  font-weight: 600;
+  font-weight: 700;
   line-height: var(--i-titre);
   letter-spacing: var(--a-titre);
   text-wrap: balance;
-  /* Fraunces est variable : on tient le contraste haut et l'axe optique large
-     pour le caractère « une de journal ». */
-  font-variation-settings: 'SOFT' 0, 'WONK' 0, 'opsz' 40;
 }
 
 p,
@@ -155,7 +152,7 @@ a:focus-visible {
   border: var(--trait-appuye) solid var(--encre-titre);
   font-family: var(--f-titre);
   font-size: 1rem;
-  font-weight: 600;
+  font-weight: 700;
   text-decoration: none;
   transform: translateY(-150%);
 }
@@ -257,7 +254,7 @@ a:focus-visible {
 }
 
 .prose strong {
-  font-weight: 600;
+  font-weight: 700;
 }
 
 .prose blockquote {

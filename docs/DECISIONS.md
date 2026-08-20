@@ -218,6 +218,67 @@ de toute façon pas le résoudre à la compilation.
 
 ---
 
+## D-13 · La typographie est celle du logo — remplace le trio du cahier des charges
+
+**Date :** 19 août 2026 · **Statut :** arrêté (demande du commanditaire)
+
+Le cahier des charges (§ 4.2) fixait *Fraunces* pour les titres, *Newsreader* pour
+le corps et *Space Mono* pour les métadonnées. Le commanditaire a jugé le résultat
+générique. **Sa demande fait autorité, et elle était juste** — voici pourquoi.
+
+Examen du lettrage du logo, agrandi et comparé à six polices candidates :
+
+| Caractéristique observée sur le logo | Conséquence |
+| --- | --- |
+| Serifs **plats et fins**, peu bracketés | Écarte les slabs (Zilla, Roboto Slab) |
+| Contraste plein/délié **modéré** | Écarte les didones (Bodoni Moda : hairlines trop fines) |
+| Fûts **robustes**, proportions larges | Écarte Prata (trop léger) et Playfair (trop élégant) |
+| Terminaisons **en bec** sur le `C` | Signature des Scotch Roman de presse |
+
+**Noto Serif Display** reproduit ces quatre traits. Son compagnon de texte,
+**Noto Serif**, est dessiné avec elle : titres et corps parlent d'une seule voix,
+et cette voix est celle du logo.
+
+| Rôle | Avant | Maintenant |
+| --- | --- | --- |
+| Masthead et titres | Fraunces | **Noto Serif Display** |
+| Corps d'article | Newsreader | **Noto Serif** |
+| Métadonnées, kickers, légendes | Space Mono | Space Mono — inchangé |
+
+Fraunces portait des axes `SOFT` et `WONK` qui introduisent des détours
+volontairement irréguliers. C'est précisément ce que le commanditaire lisait comme
+« générique » : ces particularités sont devenues, ces dernières années, la
+signature visuelle de la production automatisée. Toutes les déclarations
+`font-variation-settings` associées ont été retirées du projet.
+
+---
+
+## D-14 · Le masthead est le logo, sur son fond noir
+
+**Date :** 19 août 2026 · **Statut :** arrêté (demande du commanditaire)
+
+Demande : *« mets plus le logo en avant, et le site doit se fondre dans le logo »*.
+
+Le journal s'ouvre désormais sur un **bandeau d'encre noire** portant le logo à sa
+taille réelle, suivi du filet d'or qui fait la couture avec le papier. Le logo
+n'est pas posé sur le site : le site sort de lui.
+
+Deux précisions qui font tenir l'ensemble :
+
+- **Le noir n'occupe que ce bandeau.** Passé le filet d'or, la page redevient du
+  papier blanc, conformément au principe directeur du cahier des charges. Le
+  bandeau est l'exception qui donne sa valeur à la règle.
+- **Sur fond noir, l'or peut porter du texte.** C'est le seul contexte du site où
+  `--or-vif` est admis en couleur de texte : le contraste y est largement au-delà
+  du seuil AA, alors qu'il échoue sur blanc (voir D-03).
+
+Corollaire : **le logo ne se répète pas en pied de page.** Un bloc noir isolé au
+bas d'une page blanche affaiblirait ce que le masthead vient d'installer. Le pied
+rappelle simplement le nom du journal, composé dans la police qui reprend le
+lettrage du logo.
+
+---
+
 ## D-08 · Domaine : sous-domaine `.pages.dev` pour démarrer
 
 **Date :** 19 août 2026 · **Statut :** arrêté, révisable

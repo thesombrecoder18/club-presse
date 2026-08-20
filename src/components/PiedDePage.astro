@@ -1,6 +1,4 @@
 ---
-import { Image } from 'astro:assets';
-import logo from '../assets/logo/club-presse-esp.png';
 import { JOURNAL, ECOLE, RESEAUX, PAGES_INSTITUTIONNELLES } from '../config/journal';
 import { RUBRIQUES } from '../config/rubriques';
 
@@ -14,17 +12,11 @@ const anneesCopyright =
     <div class="pied__filet-or" role="presentation"></div>
 
     <div class="pied__colonnes">
-      {/* Le logo n'apparaît qu'ici, sur son fond noir d'origine : c'est le seul
-          endroit du site où l'or occupe une surface, et il est dans l'image. */}
+      {/* Le logo vit en tête du journal, sur son bandeau noir. Ici, en bas de
+          page sur du papier blanc, il est simplement rappelé par son nom,
+          composé dans la police qui reprend son lettrage. */}
       <div class="pied__identite">
-        <Image
-          src={logo}
-          alt={`Logo du ${JOURNAL.nom}`}
-          widths={[240, 480]}
-          sizes="14rem"
-          loading="lazy"
-          class="pied__logo"
-        />
+        <p class="pied__nom">{JOURNAL.nom}</p>
         <p class="pied__baseline">{JOURNAL.baseline}</p>
       </div>
 
@@ -123,10 +115,14 @@ const anneesCopyright =
     gap: var(--e-sm);
   }
 
-  .pied__logo {
-    width: 14rem;
-    max-width: 100%;
-    height: auto;
+  .pied__nom {
+    margin: 0;
+    font-family: var(--f-titre);
+    font-size: 1.5rem;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    text-transform: uppercase;
+    color: var(--encre-titre);
   }
 
   .pied__baseline {
