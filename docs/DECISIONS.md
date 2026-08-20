@@ -318,7 +318,7 @@ Règle adoptée, valable partout :
 
 | Élément | Police |
 |---|---|
-| Tout texte **cliquable** — navigation, liens de pied de page, boutons, lien d'évitement | **Serif** (Fraunces pour la navigation et les appels à l'action, Newsreader pour les listes de liens) |
+| Tout texte **cliquable** — navigation, liens de pied de page, boutons, lien d'évitement | **Serif** (Noto Serif Display pour la navigation et les appels à l'action, Noto Serif pour les listes de liens) |
 | Métadonnées **non cliquables** — dates, temps de lecture, kickers de rubrique, légendes, crédits | **Space Mono**, comme le prévoit le cahier des charges § 4.2 |
 
 Interdits ajoutés :
