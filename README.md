@@ -24,6 +24,7 @@ versionné, relu par pull request, publié automatiquement à la fusion.
 - [Configurer le formulaire de contact](#configurer-le-formulaire-de-contact)
 - [Modifier l'identité du journal](#modifier-lidentité-du-journal)
 - [Règles de la maison](#règles-de-la-maison)
+- [Recette de la V1](#recette-de-la-v1)
 - [Dépannage](#dépannage)
 
 ---
@@ -199,6 +200,7 @@ poussé sur le dépôt sans jamais apparaître sur le site.
 club-presse/
 ├─ docs/
 │  ├─ DECISIONS.md              Les choix techniques et éditoriaux, et pourquoi
+│  ├─ CHARTE.md                 Le système visuel : couleurs, typo, interdits
 │  └─ cahier-des-charges/       Les PDF de référence du projet
 ├─ public/                      Fichiers servis tels quels (favicon, robots.txt)
 └─ src/
@@ -321,6 +323,10 @@ et le pied de page suivent.
 
 ## Règles de la maison
 
+Le système visuel complet — couleurs, échelle typographique, rythme, et surtout
+**ce qui est interdit** — est décrit dans [`docs/CHARTE.md`](docs/CHARTE.md).
+À lire avant toute modification de style.
+
 Elles ne sont pas décoratives — c'est ce qui distingue un journal d'un blog.
 
 1. **Rien d'inventé.** Aucun chiffre approximatif présenté comme exact, aucun
@@ -334,6 +340,45 @@ Elles ne sont pas décoratives — c'est ce qui distingue un journal d'un blog.
    `dateModification`.
 5. **`imageAlt` n'est jamais bâclé.** Le build l'exige ; la lisibilité pour
    les personnes aveugles en dépend.
+
+---
+
+## Recette de la V1
+
+Mesures relevées le 20 août 2026, sur le site construit (`npm run build`
+puis `npm run preview`). À refaire avant chaque mise en ligne importante.
+
+### Lighthouse — mobile
+
+| Page | Performance | Accessibilité | Bonnes pratiques | SEO |
+|---|---|---|---|---|
+| Accueil | 96 | 100 | 100 | 100 |
+| Article | 97 | 100 | 100 | 100 |
+
+Métriques de l'accueil : FCP 0,9 s · Speed Index 0,9 s · **CLS 0** ·
+**blocage total 0 ms**. Poids de l'accueil en mobile : **283 ko, dont 0 ko de
+JavaScript**.
+
+### Garde-fous du contenu
+
+| Vérification | Résultat |
+|---|---|
+| Article déclarant une image sans `imageAlt` | Le build **échoue**, avec le message d'erreur en français |
+| Article en `brouillon: true` | Absent de la page, du flux RSS, du sitemap, de la recherche et de l'accueil |
+| Flux RSS | 11 entrées, une par article publié |
+| Sitemap | 48 URLs ; `/recherche` et `/404` correctement exclues |
+| Open Graph | Titre, description, URL, image 1200 px et locale présents sur chaque article |
+
+### Accessibilité et mobile
+
+| Vérification | Résultat |
+|---|---|
+| Débordement horizontal à 360 px et 390 px | Aucun, sur les 9 pages types |
+| Cibles tactiles sous 24 px | Aucune (hors liens inline dans une phrase, exemptés par WCAG 2.5.8) |
+| Focus visible au clavier | Vérifié sur 12 tabulations consécutives |
+| Premier `Tab` | Lien d'évitement « Aller au contenu » |
+| `prefers-reduced-motion: reduce` | Tout le contenu visible d'emblée, aucune animation |
+| Recherche | « UNESCO » → 1 résultat · « DUT » → 3 résultats, termes mis en évidence |
 
 ---
 

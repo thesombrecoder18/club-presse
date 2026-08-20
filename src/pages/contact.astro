@@ -376,6 +376,13 @@ const courrielRedaction = ECOLE.courriel;
     line-height: 1.6;
   }
 
+  /* Un lien seul dans son paragraphe n'est pas « inline dans une phrase » :
+     l'exemption WCAG 2.5.8 ne joue pas, il lui faut ses 24 px de haut. */
+  .contact__infos p > a:only-child {
+    display: inline-block;
+    padding-block: 0.3rem;
+  }
+
   @media (min-width: 60rem) {
     .contact__colonnes {
       flex-direction: row;
