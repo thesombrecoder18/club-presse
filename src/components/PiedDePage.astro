@@ -194,12 +194,16 @@ const anneesCopyright =
     gap: var(--e-xs) var(--e-md);
     margin-top: var(--e-xl);
     padding-top: var(--e-md);
-    border-top: var(--trait) solid var(--filet);
+    border-top: var(--trait-appuye) solid var(--encre-titre);
   }
 
+  /* La signature du journal, pas une note de bas de page. Elle passe a
+     l'encre pleine et gagne un cran de corps : c'est la derniere chose que
+     lit un visiteur descendu jusqu'en bas. */
   .pied__mention {
     margin: 0;
-    font-size: var(--t-meta-sm);
+    font-size: var(--t-meta);
+    color: var(--encre-titre);
   }
 
   .pied__mention--nuance {
