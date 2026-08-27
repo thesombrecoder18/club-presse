@@ -218,6 +218,47 @@ de toute façon pas le résoudre à la compilation.
 
 ---
 
+## D-17 · Le menu ne se replie pas, il se signale
+
+**Date :** 20 aout 2026 · **Statut :** arrete (demande du commanditaire)
+
+Sur un ecran etroit, les six rubriques ne tiennent pas. La bande defilait deja,
+mais un simple degrade sur le bord droit ne se lit pas comme un signal : rien
+ne disait qu'il restait des rubriques, ni combien.
+
+Le menu burger reste ecarte. Un journal montre ses rubriques, et replier six
+liens derriere un bouton ajoute un clic entre le lecteur et la lecture.
+
+Retenu : deux boutons de defilement, plus un **compteur** qui affiche le nombre
+de rubriques hors champ. Un degrade laisse deviner, un chiffre informe. Les
+boutons n'apparaissent que lorsqu'ils servent, et disparaissent des qu'on
+atteint le bout.
+
+Mesure a l'appui, largeur par largeur :
+
+| Largeur | Rubriques visibles | Repere affiche |
+|---|---|---|
+| 320 px | 2 sur 6 | « 4 › » |
+| 360 a 390 px | 3 sur 6 | « 3 › » |
+| 414 px | 4 sur 6 | « 2 › » |
+| 500 px | 5 sur 6 | « 1 › » |
+| 600 px et plus | 6 sur 6 | aucun |
+
+Trois pieges rencontres, tous mesures plutot que devines :
+
+1. Le navigateur fait defiler la bande de lui-meme pour amener la rubrique
+   courante dans le champ. La remise a zero doit attendre la frame suivante.
+2. Le `padding-inline` de gouttiere laisse un residu de defilement. `scrollLeft = 0`
+   ne suffit pas, il faut viser au-dela du debut.
+3. Le chargement des polices change les largeurs, donc la position de depart.
+   La remise a zero est rejouee sur `document.fonts.ready`.
+
+Le script echoue proprement : sans lui, les boutons restent masques par leur
+attribut `hidden` et la bande reste defilable au doigt comme au clavier. Rien
+n'est cache derriere ce JavaScript.
+
+---
+
 ## D-15 · La police est choisie pour sa voix, pas pour son squelette
 
 **Date :** 20 août 2026 · **Statut :** arrêté (demande du commanditaire)

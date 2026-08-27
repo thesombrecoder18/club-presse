@@ -16,9 +16,17 @@ const { rubriqueActive } = Astro.props;
  */
 ---
 
-<nav class="nav" aria-label="Rubriques du journal">
+<nav class="nav" aria-label="Rubriques du journal" data-nav>
   <div class="enveloppe nav__enveloppe">
-    <ul class="nav__liste">
+    {/* Boutons de defilement : masques par defaut, reveles par le script
+        uniquement quand des rubriques sortent du cadre. Sans JavaScript, la
+        bande reste defilable au doigt et au clavier, rien n'est perdu. */}
+    <button type="button" class="nav__fleche nav__fleche--avant" data-nav-avant hidden>
+      <span aria-hidden="true">&#8249;</span>
+      <span class="lecture-ecran">Faire defiler les rubriques vers la gauche</span>
+    </button>
+
+    <ul class="nav__liste" data-nav-liste>
       {
         RUBRIQUES.map((rubrique) => {
           const active = rubrique.slug === rubriqueActive;
@@ -36,8 +44,96 @@ const { rubriqueActive } = Astro.props;
         })
       }
     </ul>
+
+    <button type="button" class="nav__fleche nav__fleche--apres" data-nav-apres hidden>
+      <span class="nav__reste" data-nav-reste></span>
+      <span aria-hidden="true">&#8250;</span>
+      <span class="lecture-ecran">Faire defiler les rubriques vers la droite</span>
+    </button>
   </div>
 </nav>
+
+<script>
+  /* Repères de défilement du menu.
+   *
+   * Le menu ne se replie pas derrière un bouton : un journal montre ses
+   * rubriques. Quand l'écran est trop étroit, la bande défile, et ces repères
+   * disent qu'il reste quelque chose à droite, avec le nombre exact.
+   *
+   * Écrit pour échouer proprement : si ce script ne s'exécute pas, les boutons
+   * restent masqués par leur attribut `hidden` et la bande reste défilable au
+   * doigt comme au clavier. Rien n'est caché derrière ce JavaScript.
+   */
+  for (const nav of document.querySelectorAll('[data-nav]')) {
+    const liste = nav.querySelector('[data-nav-liste]');
+    const avant = nav.querySelector('[data-nav-avant]');
+    const apres = nav.querySelector('[data-nav-apres]');
+    const reste = nav.querySelector('[data-nav-reste]');
+    if (!liste || !avant || !apres || !reste) continue;
+
+    const elements = [...liste.children];
+
+    function actualiser() {
+      const debord = liste.scrollWidth - liste.clientWidth;
+      /* Marge d'un pixel : les arrondis de rendu suffisent sinon à faire
+         clignoter un bouton sur une bande qui tient tout juste. */
+      if (debord <= 1) {
+        avant.hidden = true;
+        apres.hidden = true;
+        return;
+      }
+      /* Tolerance de quelques pixels : le navigateur ajuste la position de
+         lui-meme apres le chargement, et un seuil a 1 px ferait apparaitre le
+         bouton gauche sur une bande qui n'a pratiquement pas bouge. */
+      const MARGE = 8;
+      avant.hidden = liste.scrollLeft <= MARGE;
+      apres.hidden = liste.scrollLeft >= debord - MARGE;
+
+      const bord = liste.getBoundingClientRect().right;
+      const caches = elements.filter((e) => e.getBoundingClientRect().right > bord + 1).length;
+      reste.textContent = caches > 0 ? String(caches) : '';
+    }
+
+    function glisser(sens) {
+      liste.scrollBy({ left: sens * liste.clientWidth * 0.8 });
+    }
+
+    /* Le navigateur fait defiler la bande de lui-meme pour amener la rubrique
+       courante dans le champ, ce qui ampute la premiere rubrique des l'arrivee.
+       On remet a zero, sauf si la rubrique active est justement hors du cadre :
+       dans ce cas, la voir compte plus que de commencer au debut. */
+    /* Le navigateur fait defiler la bande de lui-meme pour amener la rubrique
+       courante dans le champ, et le padding de gouttiere laisse un residu.
+       On ramene donc au vrai debut, sauf si la rubrique active est hors cadre :
+       dans ce cas, la voir compte plus que de commencer au debut.
+
+       Rejoue apres le chargement des polices : leurs metriques changent les
+       largeurs, donc la position de depart. */
+    function remettreAuDebut() {
+      const active = liste.querySelector('[aria-current="page"]');
+      if (active && active.getBoundingClientRect().right > liste.getBoundingClientRect().right) {
+        actualiser();
+        return;
+      }
+      const fluide = liste.style.scrollBehavior;
+      liste.style.scrollBehavior = 'auto';
+      liste.scrollLeft = -liste.scrollWidth;
+      liste.style.scrollBehavior = fluide;
+      actualiser();
+    }
+
+    requestAnimationFrame(remettreAuDebut);
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(remettreAuDebut);
+    }
+
+    avant.addEventListener('click', () => glisser(-1));
+    apres.addEventListener('click', () => glisser(1));
+    liste.addEventListener('scroll', actualiser, { passive: true });
+    new ResizeObserver(actualiser).observe(liste);
+    actualiser();
+  }
+</script>
 
 <style>
   .nav {
@@ -48,6 +144,8 @@ const { rubriqueActive } = Astro.props;
      horizontal aille bien jusqu'au bord de l'écran sur mobile. */
   .nav__enveloppe {
     padding-inline: 0;
+    display: flex;
+    align-items: stretch;
   }
 
   .nav__liste {
@@ -61,34 +159,12 @@ const { rubriqueActive } = Astro.props;
     scrollbar-width: none;
     /* Chaque rubrique s'aligne proprement quand on fait défiler. */
     scroll-snap-type: x proximity;
-    /* Le bord droit s'estompe tant qu'il reste des rubriques hors champ :
-       sans cet indice, rien ne dit que la bande défile. L'effet disparaît
-       de lui-même une fois arrivé au bout. */
-    mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 2.5rem), transparent 100%);
-    animation: revele-fin linear;
-    animation-timeline: scroll(self inline);
-  }
-
-  @keyframes revele-fin {
-    to {
-      mask-image: linear-gradient(90deg, #000 0, #000 100%, #000 100%);
-    }
-  }
-
-  /* Navigateurs sans timeline de défilement : pas de dégradé du tout, plutôt
-     qu'un dégradé bloqué qui masquerait la dernière rubrique en permanence. */
-  @supports not (animation-timeline: scroll()) {
-    .nav__liste {
-      mask-image: none;
-    }
-  }
-
-  /* Assez large pour tout afficher : plus rien à masquer. */
-  @media (min-width: 48rem) {
-    .nav__liste {
-      mask-image: none;
-      animation: none;
-    }
+    flex: 1 1 auto;
+    /* Le defilement suit le doigt sans inertie surprenante. */
+    scroll-behavior: smooth;
+    /* Une rubrique coupee net contre le bouton se lit mal. Ce retrait laisse
+       respirer la coupe, et l'accroche de defilement aligne le mot suivant. */
+    padding-right: var(--e-md);
   }
 
   .nav__liste::-webkit-scrollbar {
@@ -163,7 +239,49 @@ const { rubriqueActive } = Astro.props;
     transform: scaleX(1);
   }
 
+  /* --- Reperes de defilement ------------------------------------------------
+     Ils n'apparaissent que si des rubriques sortent du cadre, et disparaissent
+     des qu'on atteint le bout. Le compteur dit combien il en reste : un simple
+     degrade laisse deviner, un chiffre informe. */
+
+  .nav__fleche {
+    display: flex;
+    align-items: center;
+    gap: var(--e-2xs);
+    flex: 0 0 auto;
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    padding-inline: var(--e-xs);
+    background-color: var(--papier);
+    font-family: var(--f-meta);
+    font-size: 1.125rem;
+    line-height: 1;
+    color: var(--encre-titre);
+  }
+
+  .nav__fleche[hidden] {
+    display: none;
+  }
+
+  .nav__fleche--avant {
+    border-right: var(--trait) solid var(--filet);
+  }
+
+  .nav__fleche--apres {
+    border-left: var(--trait) solid var(--filet);
+  }
+
+  .nav__reste {
+    font-size: var(--t-meta-sm);
+    color: var(--gris-meta);
+    font-variant-numeric: lining-nums tabular-nums;
+  }
+
   @media (prefers-reduced-motion: reduce) {
+    .nav__liste {
+      scroll-behavior: auto;
+    }
+
     .nav__lien::after {
       transition: none;
     }
