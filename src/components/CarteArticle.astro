@@ -43,7 +43,7 @@ const lien = urlArticle(article);
 {/* Toute la carte est cliquable via un pseudo-élément qui recouvre l'article,
     mais seul le titre est un vrai lien : le lecteur au clavier ne tabule
     qu'une fois par carte, et le libellé annoncé est le titre lui-même. */}
-<article class:list={['carte', `carte--${variante}`]} data-anim="apparition">
+<article class:list={['carte', `carte--${variante}`]}>
   {
     article.data.image && variante !== 'breve' && (
       <a href={lien} class="carte__visuel" tabindex="-1" aria-hidden="true">

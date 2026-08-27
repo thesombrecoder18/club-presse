@@ -40,12 +40,6 @@ const lien = urlArticle(article);
         class="une__meta"
       />
 
-      <p class="une__actions">
-        <a href={lien} class="une__bouton">
-          Lire l'article
-          <span class="une__fleche" aria-hidden="true">→</span>
-        </a>
-      </p>
     </div>
 
     {
@@ -123,7 +117,7 @@ const lien = urlArticle(article);
   .une__titre {
     margin: 0;
     font-size: var(--t-une);
-    font-weight: 700;
+    font-weight: 800;
     line-height: var(--i-serre);
     letter-spacing: -0.022em;
   }
@@ -154,46 +148,6 @@ const lien = urlArticle(article);
     margin: 0;
   }
 
-  /* --- Appel à l'action -----------------------------------------------------
-     Pas de bouton plein : un libellé encadré d'un filet, qui se remplit d'encre
-     au survol. L'or reste un filet, jamais un aplat (cahier des charges § 4.1). */
-
-  .une__actions {
-    margin: var(--e-2xs) 0 0;
-  }
-
-  .une__bouton {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--e-xs);
-    min-height: 2.75rem;
-    padding: var(--e-xs) var(--e-lg);
-    border: var(--trait-appuye) solid var(--encre-titre);
-    font-family: var(--f-titre);
-    font-size: 1rem;
-    font-weight: 700;
-    letter-spacing: 0;
-    text-decoration: none;
-    color: var(--encre-titre);
-    background-color: transparent;
-    transition:
-      background-color var(--duree) var(--courbe),
-      color var(--duree) var(--courbe);
-  }
-
-  .une__bouton:hover,
-  .une__bouton:focus-visible {
-    background-color: var(--encre-titre);
-    color: var(--papier);
-  }
-
-  .une__fleche {
-    transition: transform var(--duree) var(--courbe);
-  }
-
-  .une__bouton:hover .une__fleche {
-    transform: translateX(3px);
-  }
 
   /* --- Image ---------------------------------------------------------------- */
 
@@ -233,14 +187,12 @@ const lien = urlArticle(article);
     }
 
     .une__image {
-      aspect-ratio: 4 / 3;
+      aspect-ratio: 3 / 2;
     }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .une__lien,
-    .une__bouton,
-    .une__fleche {
+    .une__lien {
       transition: none;
     }
   }

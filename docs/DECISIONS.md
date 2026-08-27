@@ -218,6 +218,64 @@ de toute façon pas le résoudre à la compilation.
 
 ---
 
+## D-15 · La police est choisie pour sa voix, pas pour son squelette
+
+**Date :** 20 août 2026 · **Statut :** arrêté (demande du commanditaire)
+
+Noto Serif Display (D-13) correspondait géométriquement au lettrage du logo.
+Le commanditaire l'a rejetée. Il avait raison, et l'erreur méritait d'être
+comprise avant d'être corrigée.
+
+Noto est la famille de repli universelle de Google. Son nom vient de « No Tofu »,
+les carrés vides affichés quand un glyphe manque. Elle est dessinée pour couvrir
+tous les alphabets du monde avec une neutralité maximale. J'avais donc apparié
+une géométrie en oubliant qu'un journal a besoin d'une voix, ce qui est
+exactement le contraire de ce que Noto cherche à produire.
+
+**Spectral**, de Production Type, la remplace pour les titres comme pour le
+corps. Dessinée pour la lecture à l'écran en contexte éditorial : chasse large,
+empattements francs, graisse 800 qui porte une une sans crier. Une seule famille
+pour tout le texte, un journal se reconnaît mieux quand il parle d'une seule voix.
+
+Les vraies Scotch Roman de presse, Miller et Austin, ne sont pas libres. Playfair
+Display, le choix gratuit habituel, est devenu si répandu qu'il signale lui-même
+le gabarit. Space Mono reste sur les métadonnées, seul rôle où il ne concurrence
+aucun texte de lecture.
+
+Effet mesuré : 7 fichiers de police, 108 ko, contre 140 ko auparavant.
+
+---
+
+## D-16 · Densité plutôt que répétition
+
+**Date :** 20 août 2026 · **Statut :** arrêté (demande du commanditaire)
+
+Demande : corriger tout ce qui a l'air produit par une machine. Analyse du site
+faite, puis recherche sur les marqueurs connus. Cinq défauts trouvés, tous de mon
+fait, tous corrigés.
+
+**Six sections au gabarit identique.** L'accueil produisait un bloc pleine
+largeur par rubrique, structure répétée six fois. Deux de ces blocs ne
+contenaient qu'un seul article, flottant dans un vide considérable. Remplacés par
+une section unique, « Le fil », en colonnes denses. Une rubrique maigre se range
+désormais à côté des autres.
+
+**Fondu à l'apparition sur chaque carte.** Marqueur explicitement cité par la
+littérature sur le sujet. Retiré partout. Ne restent que les mouvements qui
+portent une information : la barre de progression de lecture, le soulignement au
+survol.
+
+**Bouton « Lire l'article → ».** Réflexe de page de vente. Aucun journal n'en
+place : le titre est le lien. Supprimé.
+
+**Filets verticaux entre chaque rubrique du menu.** Des bordures identiques
+répétées donnent un rythme mécanique. Remplacés par de l'espace.
+
+**Trois cartes de taille égale.** Conservées pour l'instant, la vitrine n'a que
+trois articles illustrés. À revoir dès que le volume de contenu le permettra.
+
+---
+
 ## D-13 · La typographie est celle du logo — remplace le trio du cahier des charges
 
 **Date :** 19 août 2026 · **Statut :** arrêté (demande du commanditaire)

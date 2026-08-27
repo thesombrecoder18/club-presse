@@ -147,7 +147,7 @@ const suite = await aLireEnsuite(article);
     suite.length > 0 && (
       <section class="enveloppe suite" aria-labelledby="titre-suite" data-pagefind-ignore>
         <TitreSection titre="À lire ensuite" id="titre-suite" niveau={2} />
-        <div class="suite__grille" data-anim-liste>
+        <div class="suite__grille">
           {suite.map((autre) => (
             <CarteArticle article={autre} />
           ))}
@@ -241,7 +241,7 @@ const suite = await aLireEnsuite(article);
   .article__titre {
     margin: 0;
     font-size: var(--t-titre-article);
-    font-weight: 700;
+    font-weight: 800;
     line-height: var(--i-serre);
   }
 

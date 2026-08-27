@@ -2,7 +2,6 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ArticleUne from '../components/ArticleUne.astro';
 import CarteArticle from '../components/CarteArticle.astro';
-import TitreSection from '../components/TitreSection.astro';
 import { JOURNAL } from '../config/journal';
 import { articleALaUne, articlesPublies, rubriquesGarnies } from '../lib/articles';
 
@@ -25,15 +24,20 @@ const vitrine = [...illustres, ...sansImage].slice(0, 3);
 const enVitrine = new Set(vitrine.map((article) => article.id));
 const breves = publiables.filter((article) => !enVitrine.has(article.id)).slice(0, 6);
 
-/* Blocs par rubrique, construits sur ce qui reste après la vitrine et les
-   brèves — l'accueil ne répète pas deux fois le même article. */
+/* Le fil : tout ce qui reste, groupé par rubrique mais dans une SEULE
+   section dense.
+
+   Le découpage précédent produisait un bloc pleine largeur par rubrique — six
+   sections au gabarit identique, dont deux ne contenaient qu'un seul article
+   flottant dans un vide considérable. Un journal ne répète pas six fois la
+   même structure : il hiérarchise, puis il resserre. Voir D-16. */
 const dejaVus = new Set([une?.id, ...vitrine.map((a) => a.id), ...breves.map((a) => a.id)]);
-const blocs = (await rubriquesGarnies())
+const fil = (await rubriquesGarnies())
   .map(({ rubrique, articles }) => ({
     rubrique,
-    articles: articles.filter((article) => !dejaVus.has(article.id)).slice(0, 3),
+    articles: articles.filter((article) => !dejaVus.has(article.id)).slice(0, 4),
   }))
-  .filter((bloc) => bloc.articles.length > 0);
+  .filter((groupe) => groupe.articles.length > 0);
 ---
 
 <BaseLayout
@@ -53,7 +57,7 @@ const blocs = (await rubriquesGarnies())
       (vitrine.length > 0 || breves.length > 0) && (
         <section class="sommaire" aria-label="Suite du sommaire">
           {vitrine.length > 0 && (
-            <div class="sommaire__vitrine" data-anim-liste>
+            <div class="sommaire__vitrine">
               {vitrine.map((article, index) => (
                 <CarteArticle article={article} prioritaire={index === 0} />
               ))}
@@ -78,22 +82,40 @@ const blocs = (await rubriquesGarnies())
       )
     }
 
-    {/* --- Blocs par rubrique ---------------------------------------------- */}
+    {/* --- Le fil ------------------------------------------------------------
+        Une seule section, en colonnes. Chaque rubrique devient une entrée
+        compacte : un intertitre discret, puis ses articles en liste serrée.
+        La densité remplace la répétition. */}
     {
-      blocs.map(({ rubrique, articles }) => (
-        <section class="bloc-rubrique" aria-labelledby={`rubrique-${rubrique.slug}`}>
-          <TitreSection
-            titre={rubrique.nom}
-            id={`rubrique-${rubrique.slug}`}
-            lien={{ url: `/rubrique/${rubrique.slug}`, libelle: 'Toute la rubrique' }}
-          />
-          <div class="bloc-rubrique__grille" data-anim-liste>
-            {articles.map((article) => (
-              <CarteArticle article={article} montrerRubrique={false} />
+      fil.length > 0 && (
+        <section class="fil" aria-labelledby="titre-fil">
+          <h2 class="fil__titre" id="titre-fil">
+            Le fil
+            <span class="fil__filet" aria-hidden="true" />
+          </h2>
+
+          <div class="fil__colonnes">
+            {fil.map(({ rubrique, articles }) => (
+              <div class="fil__groupe">
+                <h3 class="fil__rubrique">
+                  <a href={`/rubrique/${rubrique.slug}`}>{rubrique.nom}</a>
+                </h3>
+                <ul class="fil__liste">
+                  {articles.map((article) => (
+                    <li class="fil__element">
+                      <CarteArticle
+                        article={article}
+                        variante="breve"
+                        montrerRubrique={false}
+                      />
+                    </li>
+                  ))}
+                </ul>
+              </div>
             ))}
           </div>
         </section>
-      ))
+      )
     }
   </div>
 </BaseLayout>
@@ -136,21 +158,70 @@ const blocs = (await rubriquesGarnies())
     border-top: var(--trait) solid var(--filet);
   }
 
-  /* --- Blocs par rubrique --------------------------------------------------- */
+  /* --- Le fil ---------------------------------------------------------------
+     Colonnes denses plutôt que sections empilées. Une rubrique maigre se range
+     à côté des autres au lieu d'occuper une pleine largeur presque vide. */
 
-  .bloc-rubrique {
+  .fil {
     padding-block: var(--e-section);
-    border-bottom: var(--trait) solid var(--filet);
   }
 
-  .bloc-rubrique:last-child {
-    border-bottom: none;
+  .fil__titre {
+    display: flex;
+    align-items: center;
+    gap: var(--e-md);
+    margin: 0 0 var(--e-xl);
+    font-size: var(--t-titre-section);
+    font-weight: 800;
   }
 
-  .bloc-rubrique__grille {
+  .fil__filet {
+    flex: 1 1 auto;
+    height: var(--trait-appuye);
+    background-color: var(--encre-titre);
+  }
+
+  .fil__colonnes {
     display: grid;
     grid-template-columns: 1fr;
-    gap: var(--e-xl);
+    gap: var(--e-xl) var(--e-2xl);
+  }
+
+  .fil__rubrique {
+    margin: 0 0 var(--e-sm);
+    padding-bottom: var(--e-2xs);
+    border-bottom: var(--trait) solid var(--filet-appuye);
+    font-family: var(--f-meta);
+    font-size: var(--t-meta);
+    letter-spacing: var(--a-meta);
+    text-transform: uppercase;
+    font-weight: 400;
+  }
+
+  /* Seul lien de son bloc, donc pas d'exemption « inline » : il lui faut
+     ses 24 px de haut (WCAG 2.5.8). */
+  .fil__rubrique a {
+    display: inline-block;
+    padding-block: 0.35rem;
+    color: var(--gris-meta);
+    text-decoration: none;
+  }
+
+  .fil__rubrique a:hover,
+  .fil__rubrique a:focus-visible {
+    color: var(--encre-titre);
+  }
+
+  .fil__liste {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .fil__element + .fil__element {
+    margin-top: var(--e-sm);
+    padding-top: var(--e-sm);
+    border-top: var(--trait) solid var(--filet);
   }
 
   /* --- Dépliage vers le desktop ---------------------------------------------
@@ -158,10 +229,13 @@ const blocs = (await rubriquesGarnies())
      vitrine / brèves à partir de 60rem. */
 
   @media (min-width: 34rem) {
-    .sommaire__vitrine,
-    .bloc-rubrique__grille {
+    .sommaire__vitrine {
       grid-template-columns: repeat(2, 1fr);
       gap: var(--e-lg) var(--e-xl);
+    }
+
+    .fil__colonnes {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
   }
 
@@ -176,14 +250,14 @@ const blocs = (await rubriquesGarnies())
       grid-template-columns: repeat(3, 1fr);
     }
 
+    .fil__colonnes {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
     .sommaire__breves {
       flex: 0 0 17rem;
       padding-left: var(--e-xl);
       border-left: var(--trait) solid var(--filet);
-    }
-
-    .bloc-rubrique__grille {
-      grid-template-columns: repeat(3, 1fr);
     }
   }
 </style>

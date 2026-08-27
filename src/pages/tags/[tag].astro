@@ -26,7 +26,7 @@ const articles = await articlesParTag(tag);
       </p>
     </header>
 
-    <ul class="liste" data-anim-liste>
+    <ul class="liste">
       {
         articles.map((article) => (
           <li class="liste__element">
@@ -54,7 +54,7 @@ const articles = await articlesParTag(tag);
   .entete__titre {
     margin: 0;
     font-size: var(--t-titre-article);
-    font-weight: 700;
+    font-weight: 800;
   }
 
   .entete__compte {

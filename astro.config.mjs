@@ -27,30 +27,26 @@ export default defineConfig({
   // Les `fallbacks` sont choisis pour leurs métriques proches, ce qui limite
   // le décalage de mise en page au chargement (CLS).
   fonts: [
-    // Noto Serif Display est la police dont le dessin colle au lettrage du logo :
-    // serifs plats et fins, fûts robustes, contraste modéré (voir docs/DECISIONS.md · D-13).
-    // Son compagnon de texte, Noto Serif, est dessiné avec elle : l'ensemble
-    // du site parle d'une seule voix, celle du logo.
-    // Les deux Noto sont demandées en **plage variable** (`'400 700'`) : un seul
-    // fichier couvre toutes les graisses, au lieu d'une instance statique par
-    // graisse. Mesuré sur ce projet : 12 fichiers et 1 Mo en statique, contre
-    // 4 fichiers et une fraction de ce poids en variable.
-    // Les titres ne sont jamais en italique — tous les italiques du site
-    // relèvent du texte courant — donc Display n'embarque pas cette variante.
+    // Spectral, de Production Type, dessinée pour la lecture à l'écran dans un
+    // contexte éditorial. Choisie pour sa VOIX, non pour son squelette : Noto,
+    // la famille de repli universelle de Google, correspondait géométriquement
+    // au logo mais n'a délibérément aucun caractère (voir D-15).
+    // Une seule famille pour les titres et le corps : Spectral tient les deux,
+    // et un journal qui parle d'une seule voix se reconnaît mieux.
     {
       provider: fontProviders.google(),
-      name: 'Noto Serif Display',
+      name: 'Spectral',
       cssVariable: '--police-titre',
-      weights: [400, 700],
-      styles: ['normal'],
+      weights: [400, 700, 800],
+      styles: ['normal', 'italic'],
       subsets: ['latin'],
       fallbacks: ['Georgia', 'Times New Roman', 'serif'],
     },
     {
       provider: fontProviders.google(),
-      name: 'Noto Serif',
+      name: 'Spectral',
       cssVariable: '--police-corps',
-      weights: [400, 700],
+      weights: [400, 700, 800],
       styles: ['normal', 'italic'],
       subsets: ['latin'],
       fallbacks: ['Georgia', 'Times New Roman', 'serif'],

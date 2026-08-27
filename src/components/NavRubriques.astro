@@ -100,8 +100,11 @@ const { rubriqueActive } = Astro.props;
     scroll-snap-align: start;
   }
 
+  /* Aucun filet entre les rubriques : des bordures identiques répétées
+     donnent le rythme mécanique d'un gabarit. L'espacement suffit à séparer,
+     et la rubrique courante se distingue par l'encre et son filet d'or. */
   .nav__element + .nav__element {
-    border-left: var(--trait) solid var(--filet);
+    margin-left: clamp(1rem, 3vw, 2rem);
   }
 
   /* Navigation en serif : les rubriques d'un journal se lisent, elles ne se
@@ -112,7 +115,7 @@ const { rubriqueActive } = Astro.props;
     align-items: center;
     /* Cible tactile confortable : 44 px de haut minimum. */
     min-height: 2.75rem;
-    padding: var(--e-sm) var(--e-md);
+    padding: var(--e-sm) 0;
     font-family: var(--f-titre);
     font-size: 1rem;
     font-weight: 400;
@@ -129,8 +132,8 @@ const { rubriqueActive } = Astro.props;
   .nav__lien::after {
     content: '';
     position: absolute;
-    left: var(--e-md);
-    right: var(--e-md);
+    left: 0;
+    right: 0;
     bottom: 0.55rem;
     height: var(--trait-appuye);
     background-color: var(--or);

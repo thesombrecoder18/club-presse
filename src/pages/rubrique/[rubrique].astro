@@ -53,7 +53,7 @@ const [tete, ...suite] = articles;
           )}
 
           {suite.length > 0 && (
-            <ul class="rubrique__liste" data-anim-liste>
+            <ul class="rubrique__liste">
               {suite.map((article) => (
                 <li class="rubrique__element">
                   <CarteArticle
@@ -84,7 +84,7 @@ const [tete, ...suite] = articles;
   .entete__titre {
     margin: 0;
     font-size: var(--t-titre-article);
-    font-weight: 700;
+    font-weight: 800;
   }
 
   .entete__description {

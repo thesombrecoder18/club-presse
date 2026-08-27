@@ -51,14 +51,14 @@ rendrait le site inaccessible — c'est l'erreur que cette séparation empêche.
 
 ## 2. Typographie
 
-Trois familles, auto-hébergées, sous-ensemble latin, graisses 400 et 700.
-Le choix est motivé en [D-13](./DECISIONS.md#d-13--la-typographie-est-celle-du-logo--remplace-le-trio-du-cahier-des-charges) :
-**la typographie du site est celle du lettrage du logo.**
+Deux familles, auto-hébergées, sous-ensemble latin. Spectral en 400, 700 et 800 ; Space Mono en 400.
+Le choix est motivé en [D-15](./DECISIONS.md) :
+**une police est choisie pour sa voix, pas pour son squelette.**
 
 | Token | Police | Rôle |
 |---|---|---|
-| `--f-titre` | Noto Serif Display | Titres, navigation, boutons, tout texte cliquable structurant |
-| `--f-corps` | Noto Serif | Corps d'article, chapôs, listes de liens |
+| `--f-titre` | Spectral | Titres, navigation, boutons, tout texte cliquable structurant |
+| `--f-corps` | Spectral | Corps d'article, chapôs, listes de liens |
 | `--f-meta` | Space Mono | Kickers, dates, durées de lecture, légendes |
 
 ### La règle qui départage
