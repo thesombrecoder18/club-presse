@@ -3,6 +3,7 @@ titre: "Fabriquer ses cosmétiques : une formation certifiante de quatre jours"
 rubrique: "carriere-insertion"
 auteur: "La rédaction"
 date: 2026-07-29
+dateModification: 2026-11-29
 image: "./couverture.png"
 imageAlt: "Affiche de la formation certifiante en fabrication de produits cosmétiques organisée par le département Génie Chimique et Biologie Appliquée."
 imageCredit: "© ESP"
@@ -12,6 +13,8 @@ lienSource:
   libelle: "Détails et préinscription sur esp.sn"
   url: "https://esp.sn/formation-certifiante-fabrication-de-produits-cosmetiques"
 ---
+
+> **Mise à jour — 29 novembre 2026 :** la date de démarrage annoncée, le 14 septembre 2026, est passée. Cette page ne confirme pas si la session a effectivement eu lieu. Contactez l’ESP pour connaître les prochaines dates.
 
 Le département **Génie Chimique et Biologie Appliquée** ouvre une formation intensive en fabrication de produits cosmétiques. Quatre jours, une attestation à la clé, et un angle qui mérite l'attention : la valorisation des ressources locales.
 

@@ -3,6 +3,7 @@ titre: "Concours d'entrée 2026 : ce qu'il faut savoir avant de candidater"
 rubrique: "carriere-insertion"
 auteur: "La rédaction"
 date: 2026-02-19
+dateModification: 2026-11-29
 image: "./couverture.jpg"
 imageAlt: "Des étudiants entrent dans le bâtiment de la Direction de l'École, sous l'enseigne « DIRECTION »."
 imageCredit: "© ESP"
@@ -12,6 +13,8 @@ lienSource:
   libelle: "Page officielle du concours DUT sur esp.sn"
   url: "https://esp.sn/evenement/concours-dentree-en-premiere-annee-du-premier-cycle-dut/"
 ---
+
+> **Mise à jour — 29 novembre 2026 :** cet article décrit la session 2026. Les dates d’inscription mentionnées sont passées ; consultez le site officiel de l’ESP pour les prochaines ouvertures. Aucune date pour la prochaine session n’est annoncée ici.
 
 Deux concours coexistent pour entrer à l'ESP : celui du **cycle DUT**, en première année, et le **concours commun d'entrée aux grandes écoles d'ingénieurs du Sénégal**, pour la session 2026. Voici ce que l'École a rendu public sur le premier.
 
