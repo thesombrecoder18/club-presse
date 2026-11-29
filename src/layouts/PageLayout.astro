@@ -1,5 +1,6 @@
 ---
 import BaseLayout from './BaseLayout.astro';
+import CompositionTypographique from '../components/CompositionTypographique.astro';
 import { dateLongue } from '../lib/dates';
 
 interface Props {
@@ -19,7 +20,9 @@ const { titre, surtitre, description, misAJour } = Astro.props;
   <div class="enveloppe page" data-pagefind-body>
     <header class="page__entete">
       {surtitre && <p class="page__surtitre kicker">{surtitre}</p>}
-      <h1 class="page__titre">{titre}</h1>
+      <h1 class="page__titre" aria-label={titre}>
+        <CompositionTypographique texte={titre} />
+      </h1>
       <p class="page__description">{description}</p>
     </header>
 

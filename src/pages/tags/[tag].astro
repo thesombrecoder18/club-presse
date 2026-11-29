@@ -2,6 +2,7 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import CarteArticle from '../../components/CarteArticle.astro';
 import { tousLesTags, articlesParTag } from '../../lib/articles';
+import CompositionTypographique from '../../components/CompositionTypographique.astro';
 
 export async function getStaticPaths() {
   const tags = await tousLesTags();
@@ -19,7 +20,9 @@ const articles = await articlesParTag(tag);
   <div class="enveloppe">
     <header class="entete">
       <p class="entete__sur kicker">Mot-clé</p>
-      <h1 class="entete__titre">{tag}</h1>
+      <h1 class="entete__titre" aria-label={tag}>
+        <CompositionTypographique texte={tag} />
+      </h1>
       <p class="entete__compte kicker">
         {articles.length === 1 ? '1 article' : `${articles.length} articles`} ·
         <a href="/tags">tous les mots-clés</a>

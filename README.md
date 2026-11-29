@@ -20,7 +20,7 @@ versionné, relu par pull request, publié automatiquement à la fusion.
 - [Publier : le circuit de validation](#publier--le-circuit-de-validation)
 - [Structure du dépôt](#structure-du-dépôt)
 - [Commandes](#commandes)
-- [Déploiement sur Cloudflare Pages](#déploiement-sur-cloudflare-pages)
+- [Déploiement sur Vercel](#déploiement-sur-vercel)
 - [Configurer le formulaire de contact](#configurer-le-formulaire-de-contact)
 - [Modifier l'identité du journal](#modifier-lidentité-du-journal)
 - [Règles de la maison](#règles-de-la-maison)
@@ -205,7 +205,7 @@ club-presse/
 ├─ public/                      Fichiers servis tels quels (favicon, robots.txt)
 └─ src/
    ├─ assets/logo/              Le logo du club
-   ├─ components/               Masthead, CarteArticle, ArticleUne, SEO…
+   ├─ components/               Masthead, CompositionTypographique, articles…
    ├─ config/
    │  ├─ journal.ts             Nom, baseline, contacts, réseaux
    │  └─ rubriques.ts           Les six rubriques
@@ -216,14 +216,15 @@ club-presse/
    ├─ layouts/                  Gabarits de page
    ├─ lib/                      Temps de lecture, dates, typographie française
    ├─ pages/                    Les routes du site
-   ├─ scripts/                  Animations
    └─ styles/
       ├─ tokens.css             Couleurs, échelle typo, rythme — LA CHARTE
       └─ base.css               Socle éditorial et mise en forme des articles
 ```
 
-**Pour changer l'apparence**, commencez toujours par `src/styles/tokens.css` :
-tout le site en découle. Les composants n'écrivent jamais une couleur en dur.
+**Pour changer l'apparence**, commencez par `src/styles/tokens.css` pour les
+couleurs, les tailles et le rythme. Les polices Fraunces, Newsreader et Space Mono
+sont déclarées dans `astro.config.mjs` puis servies depuis le site. Les titres
+composés et les filets sont en CSS natif ; le mouvement réduit est respecté.
 
 ---
 
@@ -242,43 +243,39 @@ tout le site en découle. Les composants n'écrivent jamais une couleur en dur.
 
 ---
 
-## Déploiement sur Cloudflare Pages
+## Déploiement sur Vercel
 
-Gratuit, bande passante illimitée, HTTPS inclus. À faire **une seule fois** :
+Le site est statique : [Vercel détecte Astro](https://vercel.com/docs/frameworks/frontend/astro)
+et le construit sans adaptateur. Les dépôts Git connectés créent un déploiement de
+production pour la branche configurée et des aperçus pour les pull requests
+([déploiements Git](https://vercel.com/docs/git)).
 
-1. Sur [dash.cloudflare.com](https://dash.cloudflare.com) → **Workers & Pages** →
-   **Create** → **Pages** → **Connect to Git**.
-2. Autorisez GitHub et choisissez le dépôt `club-presse`.
-3. Renseignez la configuration de build :
+Pour rattacher le dépôt une première fois :
+
+1. Sur [vercel.com/new](https://vercel.com/new), importez `thesombrecoder18/club-presse` depuis GitHub.
+2. Laissez Vercel détecter Astro et vérifiez la configuration de build :
 
    | Réglage | Valeur |
    | --- | --- |
    | Framework preset | `Astro` |
    | Build command | `npm run build` |
-   | Build output directory | `dist` |
+   | Output directory | `dist` |
    | Production branch | `main` |
 
-4. Dans **Environment variables**, ajoutez :
+3. Dans **Project Settings → Environment Variables**, ajoutez :
 
    | Nom | Valeur | Pourquoi |
    | --- | --- | --- |
-   | `NODE_VERSION` | `22.12.0` | Astro 7 refuse de se construire en dessous |
    | `PUBLIC_WEB3FORMS_KEY` | votre clé | Active le formulaire de contact |
 
-5. **Save and Deploy.**
-
-À partir de là, **toute fusion dans `main` remet le site en ligne
-automatiquement**. Chaque pull request reçoit en plus une adresse de
-prévisualisation, pratique pour relire un article dans sa mise en page avant de
-le publier.
+4. Lancez le premier déploiement.
 
 ### Brancher un nom de domaine
 
-Le site démarre sur une adresse en `.pages.dev`, gratuite et définitive si vous
-le souhaitez. Pour un domaine personnalisé :
+Le site est servi sur `https://club-presse.vercel.app`. Pour brancher un domaine personnalisé :
 
-1. achetez-le (Cloudflare Registrar le vend au prix coûtant) ;
-2. dans le projet Pages → **Custom domains** → **Set up a domain** ;
+1. ajoutez-le dans **Project Settings → Domains** sur Vercel ;
+2. suivez les instructions DNS affichées par Vercel ;
 3. **modifiez `site` dans `astro.config.mjs`** pour la nouvelle adresse.
 
 Cette troisième étape est indispensable : le sitemap, le flux RSS et les
@@ -299,8 +296,7 @@ la rédaction — jamais un formulaire qui n'enverrait rien.
    PUBLIC_WEB3FORMS_KEY="votre-clé"
    ```
 
-3. En production, ajoutez la même variable dans Cloudflare Pages (étape 4
-   ci-dessus).
+3. En production, ajoutez la même variable dans les paramètres du projet Vercel.
 
 `.env` est ignoré par Git : la clé ne part jamais sur GitHub.
 
@@ -401,6 +397,6 @@ l'article, pas ailleurs.
 **La recherche ne renvoie rien en local.**
 Normal en mode `dev`. Faites `npm run build && npm run preview`.
 
-**Le déploiement Cloudflare échoue.**
-Neuf fois sur dix, la variable `NODE_VERSION` manque. Astro 7 exige Node 22.12
-au minimum.
+**Le déploiement Vercel échoue.**
+Vérifiez que la version de Node utilisée par le projet respecte le minimum déclaré
+dans `package.json` (`>=22.12.0`) et consultez les journaux du build Vercel.

@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import CompositionTypographique from '../components/CompositionTypographique.astro';
 import { ECOLE, CLE_FORMULAIRE } from '../config/journal';
 
 /**
@@ -20,7 +21,9 @@ const courrielRedaction = ECOLE.courriel;
 >
   <div class="enveloppe contact">
     <header class="contact__entete">
-      <h1 class="contact__titre">Écrire au journal</h1>
+      <h1 class="contact__titre" aria-label="Écrire au journal">
+        <CompositionTypographique texte="Écrire au journal" />
+      </h1>
       <p class="contact__intro">
         Une info à nous transmettre, un papier à proposer, une erreur à signaler dans un
         de nos articles : cette page est faite pour ça.

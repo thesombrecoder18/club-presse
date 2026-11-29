@@ -5,4 +5,4 @@ Allow: /
 # construits dans le navigateur à partir de l'index Pagefind.
 Disallow: /recherche
 
-Sitemap: https://club-presse-esp.pages.dev/sitemap-index.xml
+Sitemap: https://club-presse.vercel.app/sitemap-index.xml

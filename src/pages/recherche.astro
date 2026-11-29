@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import CompositionTypographique from '../components/CompositionTypographique.astro';
 
 /**
  * Recherche interne, 100 % statique.
@@ -18,7 +19,9 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 >
   <div class="enveloppe recherche">
     <header class="recherche__entete">
-      <h1 class="recherche__titre">Recherche</h1>
+      <h1 class="recherche__titre" aria-label="Recherche">
+        <CompositionTypographique texte="Recherche" />
+      </h1>
       <p class="recherche__intro">
         La recherche porte sur le texte intégral de tous les articles publiés.
       </p>

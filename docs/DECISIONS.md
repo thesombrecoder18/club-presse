@@ -417,7 +417,7 @@ Règle adoptée, valable partout :
 
 | Élément | Police |
 |---|---|
-| Tout texte **cliquable** — navigation, liens de pied de page, boutons, lien d'évitement | **Serif** (Noto Serif Display pour la navigation et les appels à l'action, Noto Serif pour les listes de liens) |
+| Tout texte **cliquable** — navigation, liens de pied de page, boutons, lien d'évitement | **Serif** (Fraunces pour les titres et appels à l'action, Newsreader pour les listes de liens) |
 | Métadonnées **non cliquables** — dates, temps de lecture, kickers de rubrique, légendes, crédits | **Space Mono**, comme le prévoit le cahier des charges § 4.2 |
 
 Interdits ajoutés :
@@ -471,11 +471,45 @@ Ce que font les rédactions en ligne dont la lecture fonctionne, et ce qu'on en 
 
 ---
 
+## D-17 · Trio typographique de la refonte éditoriale
+
+**Date :** 29 novembre 2026 · **Statut :** appliqué
+
+La direction de refonte demande Fraunces pour les titres, Newsreader pour le texte
+courant et Space Mono pour les métadonnées. Cette consigne remplace le choix de
+Spectral documenté en D-15 pour le rendu du site. Astro récupère les fontes au build
+et les sert depuis le site ; aucun appel à un fournisseur de polices n'est fait par
+le navigateur. Les fontes variables limitent le nombre de fichiers nécessaires.
+
+| Rôle | Police |
+|---|---|
+| Titres et navigation | Fraunces |
+| Corps de texte et lecture longue | Newsreader |
+| Métadonnées et légendes | Space Mono |
+
+Les décisions antérieures sont conservées comme historique ; la charte actuelle
+est décrite dans [`docs/CHARTE.md`](./CHARTE.md).
+
+---
+
+## D-18 · Déploiement et domaine canonique Vercel
+
+**Date :** 29 novembre 2026 · **Statut :** appliqué
+
+Le site est déployé sur Vercel à l'adresse `https://club-presse.vercel.app`.
+Cette information remplace le choix initial de sous-domaine Cloudflare Pages de D-08.
+Le rendu demeure statique ; Vercel détecte Astro sans adaptateur requis. L'URL de
+production est la source de `canonical`, Open Graph, RSS, sitemap et `robots.txt`.
+Lors d'un changement de domaine, mettre à jour `site` dans `astro.config.mjs` et
+l'URL du sitemap dans `public/robots.txt`.
+
+---
+
 ## Points laissés ouverts
 
 - **Rythme de publication** (hebdomadaire / bimensuel) — décision éditoriale du Club,
   sans incidence technique.
-- **Achat d'un domaine** — voir D-08, révisable à tout moment.
+- **Domaine personnalisé éventuel** — voir D-18.
 - **Clé Web3Forms** du formulaire de contact — à créer par le Club et à renseigner dans
   `.env` (voir `.env.example`). Le formulaire est fonctionnel dès que la clé est là.
 - **Photographies** — les images d'illustration reprises de esp.sn sont créditées `© ESP`.

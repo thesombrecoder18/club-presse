@@ -64,38 +64,44 @@ const { rubriqueActive } = Astro.props;
    * restent masqués par leur attribut `hidden` et la bande reste défilable au
    * doigt comme au clavier. Rien n'est caché derrière ce JavaScript.
    */
-  for (const nav of document.querySelectorAll('[data-nav]')) {
-    const liste = nav.querySelector('[data-nav-liste]');
-    const avant = nav.querySelector('[data-nav-avant]');
-    const apres = nav.querySelector('[data-nav-apres]');
-    const reste = nav.querySelector('[data-nav-reste]');
+  for (const nav of document.querySelectorAll<HTMLElement>('[data-nav]')) {
+    const liste = nav.querySelector<HTMLElement>('[data-nav-liste]');
+    const avant = nav.querySelector<HTMLButtonElement>('[data-nav-avant]');
+    const apres = nav.querySelector<HTMLButtonElement>('[data-nav-apres]');
+    const reste = nav.querySelector<HTMLElement>('[data-nav-reste]');
     if (!liste || !avant || !apres || !reste) continue;
 
-    const elements = [...liste.children];
+    /* Alias non nuls : les gardes de boucle ne sont pas propagées aux
+       fonctions internes par TypeScript. */
+    const menu = liste as HTMLElement;
+    const flecheAvant = avant as HTMLButtonElement;
+    const flecheApres = apres as HTMLButtonElement;
+    const compteur = reste as HTMLElement;
+    const elements = [...menu.children];
 
     function actualiser() {
-      const debord = liste.scrollWidth - liste.clientWidth;
+      const debord = menu.scrollWidth - menu.clientWidth;
       /* Marge d'un pixel : les arrondis de rendu suffisent sinon à faire
          clignoter un bouton sur une bande qui tient tout juste. */
       if (debord <= 1) {
-        avant.hidden = true;
-        apres.hidden = true;
+        flecheAvant.hidden = true;
+        flecheApres.hidden = true;
         return;
       }
       /* Tolerance de quelques pixels : le navigateur ajuste la position de
          lui-meme apres le chargement, et un seuil a 1 px ferait apparaitre le
          bouton gauche sur une bande qui n'a pratiquement pas bouge. */
       const MARGE = 8;
-      avant.hidden = liste.scrollLeft <= MARGE;
-      apres.hidden = liste.scrollLeft >= debord - MARGE;
+      flecheAvant.hidden = menu.scrollLeft <= MARGE;
+      flecheApres.hidden = menu.scrollLeft >= debord - MARGE;
 
-      const bord = liste.getBoundingClientRect().right;
+      const bord = menu.getBoundingClientRect().right;
       const caches = elements.filter((e) => e.getBoundingClientRect().right > bord + 1).length;
-      reste.textContent = caches > 0 ? String(caches) : '';
+      compteur.textContent = caches > 0 ? String(caches) : '';
     }
 
-    function glisser(sens) {
-      liste.scrollBy({ left: sens * liste.clientWidth * 0.8 });
+    function glisser(sens: -1 | 1) {
+      menu.scrollBy({ left: sens * menu.clientWidth * 0.8 });
     }
 
     /* Le navigateur fait defiler la bande de lui-meme pour amener la rubrique
@@ -110,15 +116,15 @@ const { rubriqueActive } = Astro.props;
        Rejoue apres le chargement des polices : leurs metriques changent les
        largeurs, donc la position de depart. */
     function remettreAuDebut() {
-      const active = liste.querySelector('[aria-current="page"]');
-      if (active && active.getBoundingClientRect().right > liste.getBoundingClientRect().right) {
+      const active = menu.querySelector('[aria-current="page"]');
+      if (active && active.getBoundingClientRect().right > menu.getBoundingClientRect().right) {
         actualiser();
         return;
       }
-      const fluide = liste.style.scrollBehavior;
-      liste.style.scrollBehavior = 'auto';
-      liste.scrollLeft = -liste.scrollWidth;
-      liste.style.scrollBehavior = fluide;
+      const fluide = menu.style.scrollBehavior;
+      menu.style.scrollBehavior = 'auto';
+      menu.scrollLeft = -menu.scrollWidth;
+      menu.style.scrollBehavior = fluide;
       actualiser();
     }
 
@@ -127,10 +133,10 @@ const { rubriqueActive } = Astro.props;
       document.fonts.ready.then(remettreAuDebut);
     }
 
-    avant.addEventListener('click', () => glisser(-1));
-    apres.addEventListener('click', () => glisser(1));
-    liste.addEventListener('scroll', actualiser, { passive: true });
-    new ResizeObserver(actualiser).observe(liste);
+    flecheAvant.addEventListener('click', () => glisser(-1));
+    flecheApres.addEventListener('click', () => glisser(1));
+    menu.addEventListener('scroll', actualiser, { passive: true });
+    new ResizeObserver(actualiser).observe(menu);
     actualiser();
   }
 </script>

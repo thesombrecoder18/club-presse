@@ -36,8 +36,8 @@
      Les variables --police-* sont injectées par l'API Fonts d'Astro
      (voir astro.config.mjs). On les réexpose sous des noms de rôle. */
 
-  --f-titre: var(--police-titre); /* Noto Serif Display — masthead et titres */
-  --f-corps: var(--police-corps); /* Noto Serif — lecture longue */
+  --f-titre: var(--police-titre); /* Fraunces — masthead et titres */
+  --f-corps: var(--police-corps); /* Newsreader — lecture longue */
   --f-meta: var(--police-meta); /* Space Mono — kickers, dates, légendes */
 
   /* --- Échelle typographique ----------------------------------------------
@@ -45,8 +45,8 @@
      large : une une doit écraser les secondaires, pas les dépasser de 20 %. */
 
   --t-masthead: clamp(2rem, 9.5vw, 4.75rem);
-  --t-une: clamp(2.1rem, 7.6vw, 4rem);
-  --t-titre-article: clamp(1.9rem, 6.4vw, 3.25rem);
+  --t-une: clamp(2.35rem, 8.2vw, 5.25rem);
+  --t-titre-article: clamp(2.1rem, 6.8vw, 3.75rem);
   --t-titre-section: clamp(1.35rem, 3.6vw, 1.875rem);
   --t-titre-carte: clamp(1.15rem, 3.4vw, 1.375rem);
   --t-titre-breve: 1.0625rem;

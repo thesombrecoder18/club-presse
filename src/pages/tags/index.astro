@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { tousLesTags } from '../../lib/articles';
+import CompositionTypographique from '../../components/CompositionTypographique.astro';
 
 const tags = await tousLesTags();
 ---
@@ -11,7 +12,9 @@ const tags = await tousLesTags();
 >
   <div class="enveloppe">
     <header class="entete">
-      <h1 class="entete__titre">Mots-clés</h1>
+      <h1 class="entete__titre" aria-label="Mots-clés">
+        <CompositionTypographique texte="Mots-clés" />
+      </h1>
       <p class="entete__description">
         Une autre façon de parcourir le journal : par sujet, en travers des rubriques.
       </p>

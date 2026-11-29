@@ -1,0 +1,36 @@
+---
+interface Props {
+  texte: string;
+}
+
+const { texte } = Astro.props;
+const morceaux = texte.split(/(\s+)/u);
+let ordre = 0;
+---
+
+<span class="composition" aria-hidden="true">
+  {morceaux.map((morceau) => {
+    if (/^\s+$/u.test(morceau)) return morceau;
+    const rang = ordre++;
+    return <span class="composition__mot" style={`--rang:${rang}`}>{morceau}</span>;
+  })}
+</span>
+
+<style>
+  .composition { display: inline; }
+
+  .composition__mot {
+    display: inline-block;
+    animation: composer 560ms var(--courbe) both;
+    animation-delay: calc(var(--rang) * 42ms);
+  }
+
+  @keyframes composer {
+    from { opacity: 0.58; transform: translateY(0.09em); letter-spacing: 0.025em; }
+    to { opacity: 1; transform: translateY(0); letter-spacing: 0; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .composition__mot { animation: none; opacity: 1; transform: none; letter-spacing: inherit; }
+  }
+</style>

@@ -46,9 +46,15 @@ const Balise = `h${niveau}` as 'h2' | 'h3';
   .section-titre__filet {
     flex: 1 1 auto;
     height: var(--trait);
-    background-color: var(--filet-appuye);
+    background-color: var(--or);
     /* Aligné sur la ligne de base optique du titre, pas sur son bas. */
-    transform: translateY(-0.3em);
+    transform: translateY(-0.3em) scaleX(0);
+    transform-origin: left;
+    animation: tracer 600ms var(--courbe) 100ms both;
+  }
+
+  @keyframes tracer {
+    to { transform: translateY(-0.3em) scaleX(1); }
   }
 
   /* Lien en serif comme le reste du texte cliquable. */
@@ -70,5 +76,12 @@ const Balise = `h${niveau}` as 'h2' | 'h3';
     text-decoration-color: var(--or);
     text-decoration-thickness: 2px;
     text-underline-offset: 0.25em;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .section-titre__filet {
+      animation: none;
+      transform: translateY(-0.3em);
+    }
   }
 </style>

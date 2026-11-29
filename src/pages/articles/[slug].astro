@@ -9,6 +9,7 @@ import { rubriqueParSlug } from '../../config/rubriques';
 import { tempsDeLecture } from '../../lib/tempsDeLecture';
 import { aLireEnsuite } from '../../lib/articles';
 import { dateLongue } from '../../lib/dates';
+import CompositionTypographique from '../../components/CompositionTypographique.astro';
 
 export async function getStaticPaths() {
   /* Les brouillons ne produisent aucune page : ils n'existent pas sur le site
@@ -58,7 +59,9 @@ const suite = await aLireEnsuite(article);
         <a href={`/rubrique/${rubrique.slug}`}>{rubrique.nom}</a>
       </nav>
 
-      <h1 class="article__titre">{article.data.titre}</h1>
+      <h1 class="article__titre" aria-label={article.data.titre}>
+        <CompositionTypographique texte={article.data.titre} />
+      </h1>
 
       <p class="article__chapo">{article.data.extrait}</p>
 
@@ -274,6 +277,23 @@ const suite = await aLireEnsuite(article);
   .article__figure {
     margin: 0 0 var(--e-xl);
     max-width: var(--l-contenu);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .article__figure::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background: var(--papier);
+    transform-origin: right;
+    animation: encre 900ms var(--courbe) 120ms both;
+    pointer-events: none;
+  }
+
+  @keyframes encre {
+    to { transform: scaleX(0); }
   }
 
   .article__image {
@@ -288,6 +308,8 @@ const suite = await aLireEnsuite(article);
     font-family: var(--f-meta);
     font-size: var(--t-meta-sm);
     color: var(--gris-meta);
+    position: relative;
+    z-index: 2;
   }
 
   /* --- Pied d'article --------------------------------------------------------- */
@@ -369,5 +391,9 @@ const suite = await aLireEnsuite(article);
     .suite__grille {
       grid-template-columns: repeat(3, 1fr);
     }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .article__figure::after { display: none; }
   }
 </style>

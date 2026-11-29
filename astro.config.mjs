@@ -8,10 +8,10 @@ import rehypeTypographie from './src/lib/rehype-typographie.mjs';
  *
  * `site` est la seule adresse du site écrite en dur dans le projet : sitemap,
  * flux RSS et balises Open Graph la reprennent. Brancher un nom de domaine
- * revient à modifier cette ligne (voir docs/DECISIONS.md · D-08).
+ * revient à modifier cette ligne (voir docs/DECISIONS.md · D-18).
  */
 export default defineConfig({
-  site: 'https://club-presse-esp.pages.dev',
+  site: 'https://club-presse.vercel.app',
   trailingSlash: 'ignore',
 
   integrations: [
@@ -27,27 +27,23 @@ export default defineConfig({
   // Les `fallbacks` sont choisis pour leurs métriques proches, ce qui limite
   // le décalage de mise en page au chargement (CLS).
   fonts: [
-    // Spectral, de Production Type, dessinée pour la lecture à l'écran dans un
-    // contexte éditorial. Choisie pour sa VOIX, non pour son squelette : Noto,
-    // la famille de repli universelle de Google, correspondait géométriquement
-    // au logo mais n'a délibérément aucun caractère (voir D-15).
-    // Une seule famille pour les titres et le corps : Spectral tient les deux,
-    // et un journal qui parle d'une seule voix se reconnaît mieux.
+    // Fraunces donne une voix aux titres ; Newsreader garde le confort de la
+    // lecture longue. Space Mono reste dédié aux informations de repère.
     {
       provider: fontProviders.google(),
-      name: 'Spectral',
+      name: 'Fraunces',
       cssVariable: '--police-titre',
-      weights: [400, 700, 800],
-      styles: ['normal', 'italic'],
+      weights: ['300 900'],
+      styles: ['normal'],
       subsets: ['latin'],
       fallbacks: ['Georgia', 'Times New Roman', 'serif'],
     },
     {
       provider: fontProviders.google(),
-      name: 'Spectral',
+      name: 'Newsreader',
       cssVariable: '--police-corps',
-      weights: [400, 700, 800],
-      styles: ['normal', 'italic'],
+      weights: ['300 800'],
+      styles: ['normal'],
       subsets: ['latin'],
       fallbacks: ['Georgia', 'Times New Roman', 'serif'],
     },

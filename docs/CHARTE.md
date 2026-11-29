@@ -51,14 +51,14 @@ rendrait le site inaccessible — c'est l'erreur que cette séparation empêche.
 
 ## 2. Typographie
 
-Deux familles, auto-hébergées, sous-ensemble latin. Spectral en 400, 700 et 800 ; Space Mono en 400.
-Le choix est motivé en [D-15](./DECISIONS.md) :
-**une police est choisie pour sa voix, pas pour son squelette.**
+Trois familles, auto-hébergées par Astro, sous-ensemble latin. Fraunces pour les titres,
+Newsreader pour la lecture longue et Space Mono en 400 pour les métadonnées. Ce trio
+répond à la direction éditoriale de la refonte ; voir [D-17](./DECISIONS.md).
 
 | Token | Police | Rôle |
 |---|---|---|
-| `--f-titre` | Spectral | Titres, navigation, boutons, tout texte cliquable structurant |
-| `--f-corps` | Spectral | Corps d'article, chapôs, listes de liens |
+| `--f-titre` | Fraunces | Titres, navigation, boutons, tout texte cliquable structurant |
+| `--f-corps` | Newsreader | Corps d'article, chapôs, listes de liens |
 | `--f-meta` | Space Mono | Kickers, dates, durées de lecture, légendes |
 
 ### La règle qui départage

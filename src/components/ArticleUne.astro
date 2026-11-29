@@ -5,6 +5,7 @@ import { urlArticle } from '../lib/articles';
 import { rubriqueParSlug } from '../config/rubriques';
 import { tempsDeLecture } from '../lib/tempsDeLecture';
 import MetaArticle from './MetaArticle.astro';
+import CompositionTypographique from './CompositionTypographique.astro';
 
 interface Props {
   article: Article;
@@ -27,8 +28,10 @@ const lien = urlArticle(article);
 
   <div class="une__corps">
     <div class="une__texte">
-      <h2 class="une__titre" id="titre-une">
-        <a href={lien} class="une__lien">{article.data.titre}</a>
+      <h2 class="une__titre" id="titre-une" aria-label={article.data.titre}>
+        <a href={lien} class="une__lien" aria-label={article.data.titre}>
+          <CompositionTypographique texte={article.data.titre} />
+        </a>
       </h2>
 
       <p class="une__chapo">{article.data.extrait}</p>
@@ -152,7 +155,24 @@ const lien = urlArticle(article);
   /* --- Image ---------------------------------------------------------------- */
 
   .une__figure {
+    position: relative;
+    overflow: hidden;
     margin: 0;
+  }
+
+  .une__figure::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background: var(--papier);
+    transform-origin: right;
+    animation: encre 900ms var(--courbe) 120ms both;
+    pointer-events: none;
+  }
+
+  @keyframes encre {
+    to { transform: scaleX(0); }
   }
 
   .une__image {
@@ -195,5 +215,7 @@ const lien = urlArticle(article);
     .une__lien {
       transition: none;
     }
+
+    .une__figure::after { display: none; }
   }
 </style>
